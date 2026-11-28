@@ -201,11 +201,16 @@ curl https://YOUR-RAILWAY-URL/api/v1/health
 
 ### 4.2 Verify the Vercel Config
 
-The `client/vercel.json` file handles SPA routing (all paths fall through to `index.html`). Verify it exists and is correct before deploying:
+The live demo does not deploy this way: it is one Vercel project at the repository root, configured by the root [`vercel.json`](vercel.json) - the client build is served as static files and `/api/:path*` runs as a serverless function.
+
+`client/vercel.json` belongs to the older split deployment (Root Directory `client`) and still rewrites `/api/:path*`, currently at the live demo's Vercel API. If you deploy the client as its own project, keep SPA routing and point that rewrite at wherever your backend runs:
 
 ```json
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://YOUR-BACKEND-HOST/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
 ```
 

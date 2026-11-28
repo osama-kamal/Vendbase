@@ -3,17 +3,20 @@
 #
 # ⚠️  THIS IS AN ALTERNATIVE BACKEND HOST, NOT THE ACTIVE ONE.
 #
-# The frontend currently proxies /api to Railway — see the `rewrites` block in
-# client/vercel.json. Vercel does not support environment interpolation in
-# rewrite destinations, so that URL is necessarily hardcoded.
+# The live demo runs the API as a Vercel serverless function from the root
+# vercel.json (api/index.js), backed by MongoDB Atlas. The legacy
+# client/vercel.json that serves the older split deployment now rewrites /api
+# to that same live demo API, not to a separately hosted backend.
 #
-# If you deploy the backend here instead of Railway you MUST also:
-#   1. update the rewrite destination in client/vercel.json to the Render URL,
+# If you deploy the backend here instead you MUST also:
+#   1. point the frontend at this Render URL (an /api rewrite or API base -
+#      Vercel does not support environment interpolation in rewrite
+#      destinations, so the host has to be written out literally),
 #   2. set CORS_ORIGINS below to the actual Vercel domain,
 #   3. re-point any Stripe/Paymob webhook URLs at the new host.
 #
-# Running both at once is fine, but only the host named in vercel.json receives
-# frontend traffic.
+# Running both at once is fine, but only the host the frontend is pointed at
+# receives API traffic.
 #
 # How to use:
 #   1. Go to https://dashboard.render.com/select-repo
