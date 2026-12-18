@@ -10,6 +10,7 @@ import { addToComparison, removeFromComparison } from '../store/comparisonSlice'
 import { addNotification } from '../store/notificationSlice';
 import { useAppDispatch, useAppSelector } from '../hooks/useAppDispatch';
 import { useAddToCart } from '../hooks/useCart';
+import { promptSignInToAddToCart } from '../utils/signInPrompt';
 import toast from 'react-hot-toast';
 
 interface Props {
@@ -64,8 +65,14 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
+    // Signed-out visitors get told why the add did not happen. The button stays
+    // enabled so the click lands: it used to be `disabled={!isAuthenticated}`,
+    // which swallowed the click entirely and left the visitor staring at an
+    // unchanged card with no idea an account was needed. No request is sent —
+    // the cart is authenticated server-side and there is no guest cart to write
+    // to — so this returns before any optimistic update runs.
     if (!isAuthenticated) {
-      navigate(loginRedirect ? `/login?redirect=${encodeURIComponent(loginRedirect)}` : '/login');
+      promptSignInToAddToCart();
       return;
     }
     if (needsSize) return; // guard: size required but not selected
@@ -397,9 +404,14 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
                 {/* Add to Cart button — grows to fill remaining space */}
                 <button
                   onClick={handleAddToCart}
-                  disabled={!isAuthenticated || isAdding || needsSize}
+                  disabled={isAdding || needsSize}
                   aria-disabled={needsSize}
-                  title={isAdding ? 'Adding…' : needsSize ? 'Select a size first' : 'Add to Cart'}
+                  title={
+                    isAdding ? 'Adding…'
+                      : needsSize ? 'Select a size first'
+                      : !isAuthenticated ? 'Sign in to add items to your cart'
+                      : 'Add to Cart'
+                  }
                   // gap-1.5/py-1.5/px-2 kept: this button sits in a tight card
                   // footer and .btn's default padding would grow the card.
                   // rounded-xl matches the stepper beside it; the two controls

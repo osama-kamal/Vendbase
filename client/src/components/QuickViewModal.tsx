@@ -6,6 +6,7 @@ import { Product } from '../types';
 import StarRating from './StarRating';
 import { cartApi } from '../api/cart';
 import { wishlistApi } from '../api/wishlist';
+import { promptSignInToAddToCart } from '../utils/signInPrompt';
 import { setCart } from '../store/cartSlice';
 import { addToWishlist, removeFromWishlist } from '../store/wishlistSlice';
 import { addNotification } from '../store/notificationSlice';
@@ -35,8 +36,12 @@ export default function QuickViewModal({ product, isOpen, onClose }: Props) {
   const isOutOfStock = product.stock === 0;
 
   const handleAddToCart = async () => {
+    // Quick view is reachable from a storefront card too, where the old
+    // `navigate('/login')` dropped the store: /login then fell through to the
+    // platform (merchant) endpoint and rejected the shopper's own credentials.
+    // Same answer as the card and the product page: say why, add nothing.
     if (!isAuthenticated) {
-      navigate('/login');
+      promptSignInToAddToCart();
       return;
     }
     setAdding(true);
