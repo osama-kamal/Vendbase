@@ -10,12 +10,13 @@
  */
 
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { useAppDispatch, useAppSelector } from '../../hooks/useAppDispatch';
 import { recordRecentlyViewed } from '../../hooks/useRecentlyViewed';
 import { useAddToCart } from '../../hooks/useCart';
+import { promptSignInToAddToCart } from '../../utils/signInPrompt';
 import { Product, Review } from '../../types';
 import StarRating from '../../components/StarRating';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
@@ -23,7 +24,6 @@ import { ProductDetailSkeleton } from '../../components/Skeleton';
 export default function StorefrontProductPage() {
   const { id } = useParams<{ id: string }>();
   const { slug, sfApi } = useStorefront();
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(s => s.auth.isAuthenticated);
 
@@ -86,8 +86,12 @@ export default function StorefrontProductPage() {
   const needsSize = hasSizes && !selectedSize;
 
   const handleAddToCart = async () => {
+    // Same answer as the catalogue card: say why, don't add. The old branch here
+    // navigated to /login silently, so a click that did nothing and a click that
+    // "worked" looked identical, and the visitor was pulled off the product page
+    // with no explanation of what had just happened.
     if (!isAuthenticated) {
-      navigate(`/login?redirect=/s/${slug}/products/${id}`);
+      promptSignInToAddToCart();
       return;
     }
     if (!product || needsSize) return;
