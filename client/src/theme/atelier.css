@@ -150,3 +150,24 @@ html[data-store-theme='atelier']:not(.dark) .card {
 [data-store-theme='atelier'] footer {
   border-radius: 0;
 }
+
+/* ── Primary CTA on the product page ────────────────────────────────────────
+   `.btn-primary` carries the store's brand colour, which is the one element on
+   an otherwise ink-and-bone page that can still arrive in blue. Atelier sets it
+   to ink; a disabled state is the same ink at reduced opacity, so "Select a
+   size" reads as an instruction rather than as a dead blue block. */
+[data-store-theme='atelier'] .btn-primary,
+[data-store-theme='atelier'] .btn-primary:disabled,
+[data-store-theme='atelier'] .btn-primary[disabled] {
+  background-image: none;
+  background-color: #1a1815;
+  color: #f6f3ee;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+}
+[data-store-theme='atelier'] .btn-primary:disabled,
+[data-store-theme='atelier'] .btn-primary[disabled] {
+  background-color: #dcd4c6;
+  color: #6e6759;
+}
