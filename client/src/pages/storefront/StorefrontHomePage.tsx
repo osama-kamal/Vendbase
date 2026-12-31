@@ -5,7 +5,7 @@
  * Axios instance from StorefrontContext so all API calls carry X-Store-Slug.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -197,6 +197,23 @@ export default function StorefrontHomePage() {
   const theme = useStoreTheme();
   const atelier = theme === 'atelier';
   const gridClass = atelier ? ATELIER_GRID_CLASS : GRID_CLASS;
+
+  // The demo store's hero is his own portrait clip instead of the stock
+  // photography: one slide, so the carousel's arrows and dots never render.
+  // Copy and CTA are the first slide's own — nothing here rewrites them, and no
+  // other tenant is touched.
+  const heroSlides = useMemo(() => {
+    const base = storefrontSlides(`/s/${slug}`);
+    if (slug !== 'demo-store') return base;
+    return [{
+      ...base[0],
+      video: {
+        src: '/demo/hero-suit.mp4',
+        poster: '/demo/hero-suit-poster.jpg',
+        position: 'center 26%',
+      },
+    }];
+  }, [slug]);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -498,7 +515,7 @@ export default function StorefrontHomePage() {
           height="compact"
           accent="neutral"
           shellClass="storefront-shell"
-          slides={storefrontSlides(`/s/${slug}`)}
+          slides={heroSlides}
         />
       )}
 
