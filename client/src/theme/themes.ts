@@ -116,6 +116,52 @@ export function themeFromSearch(search: string): StoreTheme | null {
   return STORE_THEMES.includes(value as StoreTheme) ? (value as StoreTheme) : null;
 }
 
+/**
+ * Session pin for a previewed theme.
+ *
+ * `?theme=atelier` used to last exactly one render: the moment the shopper
+ * clicked a product, the search string was empty again and the storefront fell
+ * back to the saved theme mid-session. The pin keeps a previewed theme for the
+ * rest of the tab, per store, until it is changed or the tab closes. Keyed by
+ * slug so previewing one storefront never leaks into another tenant.
+ */
+const previewKey = (slug: string) => `storefront-theme-preview:${slug}`;
+
+function writePreviewTheme(slug: string, id: StoreTheme | null): void {
+  try {
+    if (id) sessionStorage.setItem(previewKey(slug), id);
+    else sessionStorage.removeItem(previewKey(slug));
+  } catch {
+    /* private mode or storage disabled: the preview simply does not persist */
+  }
+}
+
+export function readPreviewTheme(slug: string): StoreTheme | null {
+  try {
+    const value = sessionStorage.getItem(previewKey(slug));
+    return value && STORE_THEMES.includes(value as StoreTheme) ? (value as StoreTheme) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The theme this storefront should render, in order of precedence: a theme in
+ * the URL (which pins itself for the session as it is read), then that pin, then
+ * the theme saved on the store record.
+ *
+ * Presentation only. Nothing here writes to the store; the pin lives in the
+ * shopper's own tab.
+ */
+export function resolveStorefrontTheme(search: string, storedTheme: unknown, slug: string): StoreTheme {
+  const fromUrl = themeFromSearch(search);
+  if (fromUrl) {
+    writePreviewTheme(slug, fromUrl);
+    return fromUrl;
+  }
+  return readPreviewTheme(slug) ?? resolveTheme(storedTheme);
+}
+
 export function getThemeMeta(id: StoreTheme): ThemeMeta {
   return THEME_CATALOGUE.find(t => t.id === id) ?? THEME_CATALOGUE[0];
 }
