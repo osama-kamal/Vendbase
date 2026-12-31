@@ -375,3 +375,36 @@ html[data-store-theme='atelier']:not(.dark) .card {
   letter-spacing: 0.04em;
   color: #8c8474;
 }
+
+/* ── Atelier sizes: square, and the chosen one is the same ink ───────────────
+   The size row was still the default rounded pill with a neutral black fill,
+   which put a second, colder black directly above the espresso button. One
+   accent on the page, so the chosen size is the accent too. */
+.atelier-size-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6e6759;
+}
+[data-store-theme='atelier'] .atelier-size {
+  min-width: 46px;
+  padding: 10px 0;
+  border: 1px solid #dcd4c6;
+  border-radius: 0;
+  background-color: transparent;
+  color: #6e6759;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+[data-store-theme='atelier'] .atelier-size:hover {
+  border-color: #bdb4a4;
+  background-color: #efeae1;
+}
+[data-store-theme='atelier'] .atelier-size.is-on {
+  background-color: var(--atelier-ink);
+  border-color: var(--atelier-ink);
+  color: #f6f3ee;
+}
