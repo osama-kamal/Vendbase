@@ -553,6 +553,28 @@ export default function StorefrontHomePage() {
           to `lg`, while the widgets rail is merchandising and only appears at
           `2xl`, where there is genuinely width to spare. Below that the centre
           column widens instead of the page carrying two half-empty sidebars. */}
+      {/* Atelier replaces the filter rail with a category strip: the mockup
+          the merchant picked has no sidebar, and a 224px rail next to a
+          three-column editorial grid leaves the products too narrow. Price and
+          availability filters are not in the strip yet — see the note on the
+          rail below. */}
+      {atelier && (
+        <nav aria-label="Categories" className="atelier-tabs">
+          <button data-on={!selectedCategory} onClick={() => updateParams({ category: null })}>
+            All products
+          </button>
+          {categories.map(c => (
+            <button
+              key={c._id}
+              data-on={selectedCategory === c._id}
+              onClick={() => updateParams({ category: c._id })}
+            >
+              {c.name}
+            </button>
+          ))}
+        </nav>
+      )}
+
       <div className="flex gap-6 xl:gap-8">
         {/* ── Filter rail ──────────────────────────────────────────────────────
             One panel, grouped and hairline-divided, instead of three stacked
