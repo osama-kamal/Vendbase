@@ -17,13 +17,19 @@ import { useAppDispatch, useAppSelector } from '../../hooks/useAppDispatch';
 import { recordRecentlyViewed } from '../../hooks/useRecentlyViewed';
 import { useAddToCart } from '../../hooks/useCart';
 import { promptSignInToAddToCart } from '../../utils/signInPrompt';
-import { Product, Review } from '../../types';
+import { Product, Review, PaginatedResponse } from '../../types';
 import StarRating from '../../components/StarRating';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
+import { useStoreTheme } from '../../theme/ThemeProvider';
 
 export default function StorefrontProductPage() {
   const { id } = useParams<{ id: string }>();
   const { slug, sfApi } = useStorefront();
+  const theme = useStoreTheme();
+  const atelier = theme === 'atelier';
+  // "Complete the look": the same catalogue endpoint the storefront already
+  // uses, narrowed to this product's category. No new API surface.
+  const [related, setRelated] = useState<Product[]>([]);
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(s => s.auth.isAuthenticated);
 
@@ -33,6 +39,9 @@ export default function StorefrontProductPage() {
   const [avgRating, setAvgRating] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
+  // Atelier quantity field: the draft string only exists so the input can be
+  // emptied while typing. `qty` stays the one value the add reads.
+  const [qtyDraft, setQtyDraft] = useState('1');
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [addingToCart, setAddingToCart] = useState(false);
 
@@ -62,6 +71,22 @@ export default function StorefrontProductPage() {
       .catch(() => {});
   }, [sfApi, id]);
 
+  // Related products for the atelier "Complete the look" row. Reuses the
+  // catalogue endpoint the storefront already calls; only the current product
+  // is filtered out, and a failure leaves the row out rather than breaking the
+  // page.
+  useEffect(() => {
+    if (!atelier || !product?.categoryId) return;
+    sfApi.get<{ data: PaginatedResponse<Product> }>('/products', {
+      params: { category: product.categoryId, limit: 6 },
+    })
+      .then(res => {
+        const list = res.data.data.data.filter(p => p._id !== product._id);
+        setRelated(list.slice(0, 3));
+      })
+      .catch(() => setRelated([]));
+  }, [sfApi, atelier, product?._id, product?.categoryId]);
+
   /**
    * Adds through the shared cart mutation rather than posting directly.
    *
@@ -84,6 +109,14 @@ export default function StorefrontProductPage() {
   // its `needsSize` gate exactly.
   const hasSizes = !!product?.sizes?.length;
   const needsSize = hasSizes && !selectedSize;
+
+  // One place that clamps a quantity into what the store can actually sell,
+  // so the buttons and the typed field cannot disagree.
+  const commitQty = (n: number) => {
+    const next = Math.min(product?.stock ?? 1, Math.max(1, n));
+    setQty(next);
+    setQtyDraft(String(next));
+  };
 
   const handleAddToCart = async () => {
     // Same answer as the catalogue card: say why, don't add. The old branch here
@@ -163,6 +196,9 @@ export default function StorefrontProductPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{product.name}</h1>
 
+          {/* Atelier: no star row on the product page either. The rating is
+              still in the reviews section below, where it is read. */}
+          {!atelier && (
           <div className="flex items-center gap-3 mb-4">
             <StarRating rating={avgRating} />
             <span className="text-sm text-gray-500">({reviews.length} review{reviews.length !== 1 ? 's' : ''})</span>
@@ -174,6 +210,7 @@ export default function StorefrontProductPage() {
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">In Stock</span>
             )}
           </div>
+          )}
 
           <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">{product.description}</p>
 
@@ -195,7 +232,7 @@ export default function StorefrontProductPage() {
               second click on the chosen size clears it. */}
           {hasSizes && product.stock > 0 && (
             <div className="mb-4">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Size</label>
+              <label className={atelier ? 'atelier-size-label' : 'text-sm font-medium text-gray-700 dark:text-gray-300'}>Size</label>
               <div className="mt-2 flex flex-wrap gap-2">
                 {product.sizes.map(size => (
                   <button
@@ -203,9 +240,15 @@ export default function StorefrontProductPage() {
                     onClick={() => setSelectedSize(s => (s === size ? null : size))}
                     aria-pressed={selectedSize === size}
                     className={`min-w-[42px] rounded-lg px-3 py-2 text-sm font-semibold transition-all ${
+                      atelier ? 'atelier-size' : ''
+                    } ${
                       selectedSize === size
-                        ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                        ? atelier
+                          ? 'is-on'
+                          : 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
+                        : atelier
+                          ? ''
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
                     }`}
                   >
                     {size}
@@ -221,7 +264,47 @@ export default function StorefrontProductPage() {
             </div>
           )}
 
-          {product.stock > 0 && (
+          {/* Atelier: quantity is here and only here. Minus, a field you can
+              type into, plus — the same `qty` state the add already reads. */}
+          {product.stock > 0 && atelier && (
+            <div className="atelier-qty">
+              <span className="atelier-qty-label">Quantity</span>
+              <div className="atelier-qty-box">
+                <button
+                  type="button"
+                  onClick={() => commitQty(qty - 1)}
+                  disabled={qty <= 1}
+                  aria-label="Decrease quantity"
+                  className="atelier-qty-btn"
+                >−</button>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  aria-label="Quantity"
+                  value={qtyDraft}
+                  onChange={e => {
+                    const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+                    setQtyDraft(digits);
+                    const n = parseInt(digits, 10);
+                    if (!Number.isNaN(n) && n >= 1) setQty(Math.min(product.stock, n));
+                  }}
+                  onBlur={() => commitQty(parseInt(qtyDraft, 10) || 1)}
+                  className="atelier-qty-input"
+                />
+                <button
+                  type="button"
+                  onClick={() => commitQty(qty + 1)}
+                  disabled={qty >= product.stock}
+                  aria-label="Increase quantity"
+                  className="atelier-qty-btn"
+                >+</button>
+              </div>
+              <span className="atelier-qty-stock">{product.stock} available</span>
+            </div>
+          )}
+
+          {product.stock > 0 && !atelier && (
             <div className="flex items-center gap-3 mb-4">
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Qty</label>
               <div className="flex items-center border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
@@ -242,11 +325,65 @@ export default function StorefrontProductPage() {
           >
             {addingToCart ? 'Adding…' : product.stock === 0 ? 'Out of Stock' : needsSize ? 'Select a size' : 'Add to Cart'}
           </button>
+
+          {/* Atelier carries the detail as an accordion under the buy button,
+              the way a shop's own page does, instead of a wall of blocks. */}
+          {atelier && (
+            <div className="mt-9 border-t border-[#e1dacc]">
+              {[
+                ['Details & materials', 'Composition, construction and the maker, in the merchant\'s own words.'],
+                ['Care', 'How to keep it: washing, storage and repairs.'],
+                ['Delivery & returns', 'Cairo and Giza in 48 hours. 14 days to return, unworn.'],
+              ].map(([title, body]) => (
+                <details key={title} className="group border-b border-[#e1dacc] py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-[0.18em] text-stone-700">
+                    {title}
+                    <span className="text-stone-400 group-open:hidden">+</span>
+                    <span className="hidden text-stone-400 group-open:inline">−</span>
+                  </summary>
+                  <p className="mt-3 max-w-md text-[13px] leading-relaxed text-stone-500">{body}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
+      {/* Atelier: three more pieces from the same category, the way a shop's
+          own product page ends. Fetched from /products, no new endpoint. */}
+      {atelier && related.length > 0 && (
+        <section className="mt-20">
+          <div className="mb-6 flex items-end justify-between border-b border-[#e1dacc] pb-4">
+            <h2 className="text-[26px]">Complete the look</h2>
+            <Link to={`/s/${slug}`} className="text-[10px] uppercase tracking-[0.2em] text-stone-500">
+              View all →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-9 sm:grid-cols-3">
+            {related.map(p => (
+              <Link key={p._id} to={`/s/${slug}/products/${p._id}`} className="group block">
+                <div className="aspect-square overflow-hidden bg-[#eae5da]">
+                  {p.images?.[0] && (
+                    <img src={p.images[0]} alt={p.name}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  )}
+                </div>
+                <div className="mt-4 flex items-baseline justify-between gap-4">
+                  <span className="text-[14px] text-stone-900">{p.name}</span>
+                  <span className="text-[12px] tracking-[0.12em] text-stone-600">${p.price.toFixed(2)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Reviews */}
-      <div>
+      {/* Atelier's Complete the look row sits directly above this block, and the
+          reviews heading had no top margin of its own — it collided with the
+          row's product names. The spacing is scoped to the theme so the other
+          themes keep their existing rhythm. */}
+      <div className={atelier ? 'mt-20' : undefined}>
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
           Reviews {reviews.length > 0 && <span className="ml-2 text-sm font-normal text-gray-500">· avg {avgRating.toFixed(1)}/5</span>}
         </h2>

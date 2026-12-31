@@ -27,13 +27,21 @@ interface Props {
    *             and secondary controls revealed on hover/focus (see `.tile-actions`
    *             in index.css — they stay in the DOM and in the tab order).
    *
+   * `atelier`  the same shell-less tile, tuned for the Atelier theme: square
+   *             crop, price as tracked small caps, and the two controls that
+   *             make a grid read as a catalogue rather than a shop — the star
+   *             rating and the quantity stepper — left out entirely.
+   *
    * Opt-in so wishlist, search, compare and the storefront pages are untouched.
    */
-  variant?: 'card' | 'editorial';
+  variant?: 'card' | 'editorial' | 'atelier';
 }
 
 export default function ProductCard({ product, index = 0, detailPath, loginRedirect, variant = 'card' }: Props) {
   const editorial = variant === 'editorial';
+  const atelier = variant === 'atelier';
+  // Editorial and Atelier share the shell-less tile: the photograph is the card.
+  const shellLess = editorial || atelier;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
@@ -150,6 +158,13 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
     }
   };
 
+  // Atelier prices are tracked small caps under the name. A 22px bold figure
+  // is the loudest thing on a card that is otherwise a photograph and two lines
+  // of type, and it pulls the eye off the clothes.
+  const priceClass = atelier
+    ? 'text-[12px] font-medium tracking-[0.12em] text-stone-600 dark:text-stone-300'
+    : 'text-[22px] font-bold tracking-tight text-gray-900 dark:text-white';
+
   return (
     <>
       {/* Elevation replaces the old `hover:scale-[1.02]`: scaling a grid item
@@ -161,14 +176,16 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
         className={
           editorial
             ? 'tile group flex cursor-pointer flex-col'
-            : 'surface surface-interactive group flex flex-col overflow-hidden cursor-pointer'
+            : atelier
+              ? 'atelier-card group flex cursor-pointer flex-col'
+              : 'surface surface-interactive group flex flex-col overflow-hidden cursor-pointer'
         }
       >
       <Link to={detailPath ?? `/products/${product._id}`} className="flex flex-col flex-1">
         {/* Portrait 3:4 in editorial mode. A square crop is the e-commerce
             default; fashion and lifestyle photography is shot portrait, and the
             taller frame is most of why a luxury grid looks considered. */}
-        <div className={`relative overflow-hidden bg-ivory-100 dark:bg-stone-900 ${editorial ? 'aspect-[3/4]' : 'aspect-square bg-gray-100 dark:bg-gray-800'}`}>
+        <div className={`relative overflow-hidden bg-ivory-100 dark:bg-stone-900 ${editorial ? 'aspect-[3/4]' : atelier ? 'aspect-square' : 'aspect-square bg-gray-100 dark:bg-gray-800'}`}>
           {!imgLoaded && <div className="absolute inset-0 shimmer" />}
           {image ? (
             <img
@@ -199,21 +216,21 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               on a luxury grid; the same information as tracked small caps does
               not. Identical conditions and content in both modes. */}
           {isOutOfStock && (
-            <span className={editorial
+            <span className={shellLess
               ? 'smallcaps absolute left-4 top-4 bg-white/90 px-2.5 py-1 text-stone-900 backdrop-blur-sm'
               : 'badge badge-neutral absolute top-3 left-3'}>
               Out of Stock
             </span>
           )}
           {!isOutOfStock && hasDiscount && (
-            <span className={editorial
+            <span className={shellLess
               ? 'smallcaps absolute left-4 top-4 bg-stone-900/85 px-2.5 py-1 text-white backdrop-blur-sm'
               : 'badge badge-danger absolute top-3 left-3'}>
-              {editorial ? `${product.discount}% off` : `−${product.discount}% OFF`}
+              {shellLess ? `${product.discount}% off` : `−${product.discount}% OFF`}
             </span>
           )}
           {!isOutOfStock && !hasDiscount && isLowStock && (
-            <span className={editorial
+            <span className={shellLess
               ? 'smallcaps absolute left-4 top-4 bg-white/90 px-2.5 py-1 text-stone-900 backdrop-blur-sm'
               : 'badge badge-warning absolute top-3 left-3'}>
               Only {product.stock} left
@@ -265,7 +282,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
           </button>
         </div>
 
-        <div className={editorial ? 'flex flex-1 flex-col pt-5' : 'p-5 flex flex-col flex-1'}>
+        <div className={shellLess ? 'flex flex-1 flex-col pt-5' : 'p-5 flex flex-col flex-1'}>
           {/* Two lines with a reserved min-height instead of `truncate`: names
               were being cut mid-word, and a fixed block keeps every card in the
               row aligned regardless of name length. */}
@@ -273,12 +290,17 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
             {product.name}
           </h3>
 
+          {/* Atelier drops the rating row: five gold stars are the one warm,
+              busy element a quiet editorial grid cannot absorb, and the review
+              count is still on the product page where it is actually read. */}
+          {!atelier && (
           <div className="mt-2 flex items-center gap-1.5">
             <StarRating rating={product.averageRating} size="sm" />
             {/* gray-400 on white measures 2.54:1 — below the 4.5:1 AA minimum
                 for text this size. gray-500 is 4.83:1 and visually near-identical. */}
             <span className="text-xs font-medium text-gray-500 dark:text-gray-400">({product.reviewCount})</span>
           </div>
+          )}
 
           {/* Price. Moved off amber onto near-black: an amber price on the old
               amber-tinted card had almost no separation. The discounted state
@@ -287,7 +309,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
           <div className="mt-3.5">
             {hasDiscount ? (
               <div className="flex items-baseline gap-2">
-                <span className="text-[22px] font-bold tracking-tight text-gray-900 dark:text-white">
+                <span className={priceClass}>
                   ${discountedPrice.toFixed(2)}
                 </span>
                 <span className="text-sm font-medium text-gray-500 line-through dark:text-gray-400">
@@ -296,14 +318,14 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
                 {/* The savings chip is a discount-retail device — suppressed in
                     editorial mode, where the struck original already tells the
                     story without shouting. */}
-                {!editorial && (
+                {!shellLess && (
                   <span className="ml-auto text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                     Save ${(product.price - discountedPrice).toFixed(2)}
                   </span>
                 )}
               </div>
             ) : (
-              <span className="text-[22px] font-bold tracking-tight text-gray-900 dark:text-white">
+              <span className={priceClass}>
                 ${product.price.toFixed(2)}
               </span>
             )}
@@ -324,7 +346,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               0.5-padding box, below the 24px minimum for a touch target) and the
               selected state is near-black rather than amber, so it reads as
               "chosen" instead of "highlighted". */}
-          {hasSizes && !isOutOfStock && (
+          {hasSizes && !isOutOfStock && !atelier && (
             <div className="mt-3.5">
               {/* flex-nowrap + overflow-hidden keeps all buttons on one line regardless of count */}
               <div className="flex flex-nowrap gap-1.5 overflow-hidden">
@@ -352,7 +374,17 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
             </div>
           )}
 
+          {/* Atelier sets the sizes as one tracked line under the name and
+              price. The chips and the add button are the catalogue furniture
+              the merchant asked to drop; the product page still carries both. */}
+          {atelier && hasSizes && (
+            <p className="mt-2 text-[10px] uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">
+              {product.sizes.join('  ·  ')}
+            </p>
+          )}
+
           {/* Action footer — quantity stepper + Add to Cart, aligned consistently */}
+          {!atelier && (
           <div className="mt-3">
             {isOutOfStock ? (
               <div className="w-full rounded-xl bg-gray-100 py-2.5 text-center text-xs font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-400">
@@ -365,6 +397,10 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
                     warm, an amber-bordered stepper competed with the actual CTA
                     for attention. Neutral chrome lets the brand colour mean
                     "this is the action". */}
+                {/* Atelier drops the stepper: a card that sells one thing at a
+                    time does not need a spinner, and a shopper who wants three
+                    can set it in the cart. */}
+                {!atelier && (
                 <div className="flex items-center rounded-xl bg-gray-100 shrink-0 w-[92px] dark:bg-gray-800">
                   <button
                     onClick={(e) => { e.preventDefault(); setQty(q => Math.max(1, q - 1)); }}
@@ -400,6 +436,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
                     +
                   </button>
                 </div>
+                )}
 
                 {/* Add to Cart button — grows to fill remaining space */}
                 <button
@@ -443,11 +480,13 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               </div>
             )}
           </div>
+          )}
 
           {/* Compare checkbox — always pinned at the very bottom of every card */}
           {/* Hairline divider instead of the amber rule — a tinted border at
               the foot of every card in a 4-up grid created a visible warm stripe
               across the whole page. */}
+          {!atelier && (
           <div className="mt-auto pt-3.5 border-t border-gray-100 dark:border-gray-800">
             {/* py-1 lifts the row past the 24px WCAG 2.5.8 (AA) target size —
                 measured at 320px the bare 16px checkbox was the only control on
@@ -465,6 +504,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               </span>
             </label>
           </div>
+          )}
           </div>
         </div>
       </Link>

@@ -13,12 +13,13 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Outlet, Link, useParams, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { AlertTriangle, Mail, Moon, Phone, ShoppingCart, Store as StoreIcon, Sun } from 'lucide-react';
 import { Store } from '../types';
 import { StorefrontProvider } from '../contexts/StorefrontContext';
 import { ThemeProvider } from '../theme/ThemeProvider';
+import { themeFromSearch } from '../theme/themes';
 import ComparisonBar from './ComparisonBar';
 import { useDarkMode } from '../hooks/useDarkMode';
 import { useAppSelector } from '../hooks/useAppDispatch';
@@ -330,6 +331,7 @@ type ResolveState =
 export default function StorefrontLayout() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [state, setState] = useState<ResolveState>({ status: 'loading' });
 
   useEffect(() => {
@@ -428,8 +430,12 @@ export default function StorefrontLayout() {
     <StorefrontProvider key={slug} store={store} slug={slug!}>
       {/* Applies the merchant's chosen presentation theme to this storefront.
           Wraps only the layout, so nothing outside /s/:slug is affected, and it
-          renders no DOM of its own — the tree below is unchanged. */}
-      <ThemeProvider theme={store.theme}>
+          renders no DOM of its own — the tree below is unchanged.
+
+          `?theme=…` previews a theme on real data without saving it: it wins for
+          this render only, and the store record keeps whatever the merchant
+          chose. Unrecognised values fall through to the saved theme. */}
+      <ThemeProvider theme={themeFromSearch(location.search) ?? store.theme}>
         {/* No background class here, deliberately.
             This div used to carry `bg-gradient-to-b from-amber-50 to-white`,
             which is both the pale yellow wash across the whole storefront AND

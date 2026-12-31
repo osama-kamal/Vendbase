@@ -20,6 +20,7 @@ import {
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import ProductCard from '../../components/ProductCard';
+import { useStoreTheme } from '../../theme/ThemeProvider';
 import HeroCarousel, { HeroSlide } from '../../components/HeroCarousel';
 import StorefrontWidgets from '../../components/StorefrontWidgets';
 import { ProductCardSkeleton } from '../../components/Skeleton';
@@ -171,6 +172,18 @@ const GRID_CLASS =
   'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-3 ' +
   'min-[1800px]:grid-cols-4 min-[2240px]:grid-cols-5 min-[2700px]:grid-cols-6 gap-x-5 gap-y-7';
 
+/**
+ * Atelier grid.
+ *
+ * Three columns at every width a desktop is actually used at, with the gutters
+ * opened up. The theme hides the rating and the quantity stepper, so a card is
+ * a photograph, a name and a price — it reads at 400px and looks starved at
+ * 270px, which is what four columns would give it. Density is the trade: fewer
+ * products per screen, in exchange for each one being looked at.
+ */
+const ATELIER_GRID_CLASS =
+  'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-9 gap-y-14';
+
 /** Human labels for the `sort` param, shared by the chip and the select. */
 const SORT_LABELS: Record<string, string> = {
   price_asc: 'Price: low to high',
@@ -181,6 +194,9 @@ const SORT_LABELS: Record<string, string> = {
 
 export default function StorefrontHomePage() {
   const { store, sfApi, slug } = useStorefront();
+  const theme = useStoreTheme();
+  const atelier = theme === 'atelier';
+  const gridClass = atelier ? ATELIER_GRID_CLASS : GRID_CLASS;
 
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -193,6 +209,9 @@ export default function StorefrontHomePage() {
   // This gives the effect a dep that always changes on a retry.
   const [reloadNonce, setReloadNonce] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
+  // Atelier: the price and availability filters live behind one control at the
+  // end of the category strip instead of in a rail.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   /**
    * ── Filters live in the URL, not in component state ─────────────────────────
@@ -537,6 +556,96 @@ export default function StorefrontHomePage() {
           to `lg`, while the widgets rail is merchandising and only appears at
           `2xl`, where there is genuinely width to spare. Below that the centre
           column widens instead of the page carrying two half-empty sidebars. */}
+      {/* Atelier replaces the filter rail with a category strip: the mockup
+          the merchant picked has no sidebar, and a 224px rail next to a
+          three-column editorial grid leaves the products too narrow. Price and
+          availability filters are not in the strip yet — see the note on the
+          rail below. */}
+      {atelier && (
+        <nav aria-label="Categories" className="atelier-tabs">
+          <button data-on={!selectedCategory} onClick={() => updateParams({ category: null })}>
+            All products
+          </button>
+          {categories.map(c => (
+            <button
+              key={c._id}
+              data-on={selectedCategory === c._id}
+              onClick={() => updateParams({ category: c._id })}
+            >
+              {c.name}
+            </button>
+          ))}
+
+          {/* Price and availability are real filters, not decoration, so the
+              strip keeps them — one control, opening exactly those two. */}
+          <div className="atelier-filters">
+            <button
+              data-on={filtersOpen}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(v => !v)}
+            >
+              Filters{isNarrowing ? ' •' : ''}
+            </button>
+            {filtersOpen && (
+              <div className="atelier-filters-panel">
+                <div>
+                  <span className="atelier-filters-label">Price</span>
+                  <div className="mt-2 flex items-center gap-2">
+                    <input
+                      type="number" placeholder="Min" aria-label="Minimum price"
+                      className="atelier-filters-input" value={minInput}
+                      onChange={e => setMinInput(e.target.value)}
+                    />
+                    <span className="text-stone-400">—</span>
+                    <input
+                      type="number" placeholder="Max" aria-label="Maximum price"
+                      className="atelier-filters-input" value={maxInput}
+                      onChange={e => setMaxInput(e.target.value)}
+                    />
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
+                    {PRICE_BANDS.map(band => {
+                      const active = minPrice === band.min && maxPrice === band.max;
+                      return (
+                        <button
+                          key={band.label}
+                          aria-pressed={active}
+                          data-on={active}
+                          className="atelier-filters-band"
+                          onClick={() => updateParams(
+                            active ? { min: null, max: null } : { min: band.min, max: band.max }
+                          )}
+                        >
+                          {band.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <span className="atelier-filters-label">Availability</span>
+                  <label className="mt-2 flex cursor-pointer items-center gap-2.5 text-[13px] text-stone-600">
+                    <input
+                      type="checkbox" checked={inStock}
+                      onChange={e => updateParams({ stock: e.target.checked })}
+                    />
+                    In stock only
+                  </label>
+                  <button
+                    onClick={() => updateParams({ sale: !onSale })}
+                    aria-pressed={onSale}
+                    data-on={onSale}
+                    className="atelier-filters-band mt-2 w-full"
+                  >
+                    On sale
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </nav>
+      )}
+
       <div className="flex gap-6 xl:gap-8">
         {/* ── Filter rail ──────────────────────────────────────────────────────
             One panel, grouped and hairline-divided, instead of three stacked
@@ -714,18 +823,19 @@ export default function StorefrontHomePage() {
             // exactly two rows at both four and five columns — the widths where
             // most of this catalogue is actually viewed. A single short row
             // reads as "that's all there is" while 20 are still loading.
-            <div className={GRID_CLASS}>
+            <div className={gridClass}>
               {Array.from({ length: 10 }).map((_, i) => <ProductCardSkeleton key={i} />)}
             </div>
           ) : products.length === 0 ? (
             <EmptyState />
           ) : (
-            <div className={GRID_CLASS}>
+            <div className={gridClass}>
               {products.map((p, i) => (
                 <ProductCard
                   key={p._id}
                   product={p}
                   index={i}
+                  variant={atelier ? 'atelier' : 'card'}
                   detailPath={`/s/${slug}/products/${p._id}`}
                   loginRedirect={`/s/${slug}`}
                 />
