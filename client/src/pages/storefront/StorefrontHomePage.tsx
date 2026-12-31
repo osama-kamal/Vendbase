@@ -20,6 +20,7 @@ import {
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { useDebounce } from '../../hooks/useDebounce';
 import ProductCard from '../../components/ProductCard';
+import { useStoreTheme } from '../../theme/ThemeProvider';
 import HeroCarousel, { HeroSlide } from '../../components/HeroCarousel';
 import StorefrontWidgets from '../../components/StorefrontWidgets';
 import { ProductCardSkeleton } from '../../components/Skeleton';
@@ -171,6 +172,18 @@ const GRID_CLASS =
   'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-3 ' +
   'min-[1800px]:grid-cols-4 min-[2240px]:grid-cols-5 min-[2700px]:grid-cols-6 gap-x-5 gap-y-7';
 
+/**
+ * Atelier grid.
+ *
+ * Three columns at every width a desktop is actually used at, with the gutters
+ * opened up. The theme hides the rating and the quantity stepper, so a card is
+ * a photograph, a name and a price — it reads at 400px and looks starved at
+ * 270px, which is what four columns would give it. Density is the trade: fewer
+ * products per screen, in exchange for each one being looked at.
+ */
+const ATELIER_GRID_CLASS =
+  'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-9 gap-y-14';
+
 /** Human labels for the `sort` param, shared by the chip and the select. */
 const SORT_LABELS: Record<string, string> = {
   price_asc: 'Price: low to high',
@@ -181,6 +194,9 @@ const SORT_LABELS: Record<string, string> = {
 
 export default function StorefrontHomePage() {
   const { store, sfApi, slug } = useStorefront();
+  const theme = useStoreTheme();
+  const atelier = theme === 'atelier';
+  const gridClass = atelier ? ATELIER_GRID_CLASS : GRID_CLASS;
 
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -714,18 +730,19 @@ export default function StorefrontHomePage() {
             // exactly two rows at both four and five columns — the widths where
             // most of this catalogue is actually viewed. A single short row
             // reads as "that's all there is" while 20 are still loading.
-            <div className={GRID_CLASS}>
+            <div className={gridClass}>
               {Array.from({ length: 10 }).map((_, i) => <ProductCardSkeleton key={i} />)}
             </div>
           ) : products.length === 0 ? (
             <EmptyState />
           ) : (
-            <div className={GRID_CLASS}>
+            <div className={gridClass}>
               {products.map((p, i) => (
                 <ProductCard
                   key={p._id}
                   product={p}
                   index={i}
+                  variant={atelier ? 'atelier' : 'card'}
                   detailPath={`/s/${slug}/products/${p._id}`}
                   loginRedirect={`/s/${slug}`}
                 />
