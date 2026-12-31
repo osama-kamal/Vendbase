@@ -33,6 +33,12 @@ export interface HeroSlide {
   cta: string;
   /** Where the CTA goes. Falls back to the scroll-to-products behaviour. */
   href?: string;
+  /**
+   * Optional motion for this slide: a muted, looping clip that stands in for
+   * the still. `position` is the CSS object-position, because a portrait clip
+   * inside a wide frame crops hard and the subject is rarely dead centre.
+   */
+  video?: { src: string; poster: string; position?: string };
 }
 
 // fm=webp appended to every URL — Unsplash serves WebP natively when requested.
@@ -288,9 +294,29 @@ export default function HeroCarousel({
             >
               {isMounted ? (
                 <>
-                  {/* fetchpriority (lowercase) is the correct HTML attribute name.
+                  {sl.video ? (
+                    /* A slide may carry a clip instead of a still. Muted and
+                       inline so it autoplays everywhere, looping because the
+                       hero never sits idle waiting for a second slide. The
+                       poster is a frame of the clip itself, so the first paint
+                       is the video's own image rather than an empty box. */
+                    <video
+                      className="absolute inset-0 h-full w-full object-cover"
+                      style={{ objectPosition: sl.video.position ?? 'center 22%' }}
+                      src={sl.video.src}
+                      poster={sl.video.poster}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      disablePictureInPicture
+                      aria-label={sl.alt}
+                    />
+                  ) : (
+                  /* fetchpriority (lowercase) is the correct HTML attribute name.
                       React 18 types only expose camelCase fetchPriority, which
-                      warns at runtime, so it is spread as an untyped prop. */}
+                      warns at runtime, so it is spread as an untyped prop. */
                   <img
                     src={sl.image}
                     alt={sl.alt}
@@ -302,6 +328,7 @@ export default function HeroCarousel({
                     height="600"
                     {...({ fetchpriority: i === 0 ? 'high' : 'auto' } as object)}
                   />
+                  )}
                   {/* Two-axis scrim: keeps the photograph bright on the right
                       while guaranteeing text contrast on the left, with a bottom
                       pass to anchor the controls. */}
