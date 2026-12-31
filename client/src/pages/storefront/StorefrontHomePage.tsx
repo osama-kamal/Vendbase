@@ -22,6 +22,7 @@ import { useDebounce } from '../../hooks/useDebounce';
 import ProductCard from '../../components/ProductCard';
 import { useStoreTheme } from '../../theme/ThemeProvider';
 import HeroCarousel, { HeroSlide } from '../../components/HeroCarousel';
+import DemoHeroVideo from '../../components/DemoHeroVideo';
 import StorefrontWidgets from '../../components/StorefrontWidgets';
 import { ProductCardSkeleton } from '../../components/Skeleton';
 import { Category, Product, PaginatedResponse } from '../../types';
@@ -198,22 +199,6 @@ export default function StorefrontHomePage() {
   const atelier = theme === 'atelier';
   const gridClass = atelier ? ATELIER_GRID_CLASS : GRID_CLASS;
 
-  // The demo store's hero is his own portrait clip instead of the stock
-  // photography: one slide, so the carousel's arrows and dots never render.
-  // Copy and CTA are the first slide's own — nothing here rewrites them, and no
-  // other tenant is touched.
-  const heroSlides = useMemo(() => {
-    const base = storefrontSlides(`/s/${slug}`);
-    if (slug !== 'demo-store') return base;
-    return [{
-      ...base[0],
-      video: {
-        src: '/demo/hero-suit.mp4',
-        poster: '/demo/hero-suit-poster.jpg',
-        position: 'center 26%',
-      },
-    }];
-  }, [slug]);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -510,13 +495,19 @@ export default function StorefrontHomePage() {
           between them and their results is an obstacle. Reordering (sort) does
           NOT hide it — see isNarrowing. It returns when filters are cleared. */}
       {!isNarrowing && (
-        <HeroCarousel
-          fullBleed
-          height="compact"
-          accent="neutral"
-          shellClass="storefront-shell"
-          slides={heroSlides}
-        />
+        slug === 'demo-store' ? (
+          /* The demo store's hero is his own clip in a 9:16 panel beside the
+             copy — see the component for why a wide banner could not hold it. */
+          <DemoHeroVideo base={`/s/${slug}`} />
+        ) : (
+          <HeroCarousel
+            fullBleed
+            height="compact"
+            accent="neutral"
+            shellClass="storefront-shell"
+            slides={storefrontSlides(`/s/${slug}`)}
+          />
+        )
       )}
 
       <div className="storefront-shell py-10">
