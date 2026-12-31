@@ -346,7 +346,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               0.5-padding box, below the 24px minimum for a touch target) and the
               selected state is near-black rather than amber, so it reads as
               "chosen" instead of "highlighted". */}
-          {hasSizes && !isOutOfStock && (
+          {hasSizes && !isOutOfStock && !atelier && (
             <div className="mt-3.5">
               {/* flex-nowrap + overflow-hidden keeps all buttons on one line regardless of count */}
               <div className="flex flex-nowrap gap-1.5 overflow-hidden">
@@ -374,7 +374,17 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
             </div>
           )}
 
+          {/* Atelier sets the sizes as one tracked line under the name and
+              price. The chips and the add button are the catalogue furniture
+              the merchant asked to drop; the product page still carries both. */}
+          {atelier && hasSizes && (
+            <p className="mt-2 text-[10px] uppercase tracking-[0.18em] text-stone-400 dark:text-stone-500">
+              {product.sizes.join('  ·  ')}
+            </p>
+          )}
+
           {/* Action footer — quantity stepper + Add to Cart, aligned consistently */}
+          {!atelier && (
           <div className="mt-3">
             {isOutOfStock ? (
               <div className="w-full rounded-xl bg-gray-100 py-2.5 text-center text-xs font-semibold text-gray-500 dark:bg-gray-800 dark:text-gray-400">
@@ -470,6 +480,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               </div>
             )}
           </div>
+          )}
 
           {/* Compare checkbox — always pinned at the very bottom of every card */}
           {/* Hairline divider instead of the amber rule — a tinted border at
