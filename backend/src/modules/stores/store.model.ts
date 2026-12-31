@@ -22,7 +22,7 @@ export type SubscriptionStatus = 'active' | 'trialing' | 'past_due' | 'cancelled
  *
  * Exported so the controller, service, migration and tests share one list.
  */
-export const STORE_THEMES = ['default', 'luxury', 'modern', 'minimal', 'fashion', 'marketplace'] as const;
+export const STORE_THEMES = ['default', 'luxury', 'modern', 'minimal', 'fashion', 'marketplace', 'atelier'] as const;
 export type StoreTheme = typeof STORE_THEMES[number];
 
 export const DEFAULT_STORE_THEME: StoreTheme = 'default';
