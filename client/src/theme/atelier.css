@@ -232,3 +232,80 @@ html[data-store-theme='atelier']:not(.dark) .card {
   padding: 0 0 3px;
   box-shadow: none;
 }
+
+/* ── Atelier: filter control at the end of the category strip ───────────────
+   Price and availability stay reachable without bringing the rail back. */
+.atelier-filters {
+  position: relative;
+  margin-left: auto;
+}
+.atelier-filters > button {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #1a1815;
+  border-bottom: 1px solid #1a1815;
+  padding-bottom: 4px;
+}
+.atelier-filters-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 14px);
+  z-index: 40;
+  width: 320px;
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  background-color: #fbf9f5;
+  border: 1px solid #e1dacc;
+  box-shadow: 0 18px 40px -22px rgba(26, 24, 21, 0.35);
+  text-align: left;
+}
+.atelier-filters-label {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #8c8474;
+}
+.atelier-filters-input {
+  width: 100%;
+  border: 1px solid #dcd4c6;
+  background: transparent;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: #1a1815;
+  border-radius: 0;
+}
+.atelier-filters-band {
+  border: 1px solid #dcd4c6;
+  border-radius: 0;
+  padding: 8px 10px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6e6759;
+  background: transparent;
+}
+.atelier-filters-band[data-on='true'] {
+  background-color: #1a1815;
+  border-color: #1a1815;
+  color: #f6f3ee;
+}
+
+/* ── Atelier hero: carousel controls move off the headline ──────────────────
+   The arrows sit at the left and right edges and the left one was sitting on
+   top of the headline's first letter. Atelier parks both in the bottom-right
+   corner instead, where the slide indicators already are. */
+[data-store-theme='atelier'] section button[aria-label='Previous slide'] {
+  left: auto;
+  right: 84px;
+  top: auto;
+  bottom: 18px;
+  transform: none;
+}
+[data-store-theme='atelier'] section button[aria-label='Next slide'] {
+  right: 18px;
+  top: auto;
+  bottom: 18px;
+  transform: none;
+}
