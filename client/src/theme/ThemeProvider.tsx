@@ -1,5 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { DEFAULT_STORE_THEME, resolveTheme, type StoreTheme } from './themes';
+// Atelier keeps its rules in their own file: it is the first theme that also
+// restyles the product tile, and that block is long enough to be worth reading
+// on its own. Imported here so it loads with the theme layer, after index.css.
+import './atelier.css';
 
 /**
  * Applies a store's presentation theme.
