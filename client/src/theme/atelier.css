@@ -171,3 +171,64 @@ html[data-store-theme='atelier']:not(.dark) .card {
   background-color: #dcd4c6;
   color: #6e6759;
 }
+
+/* ── Atelier home: no filter rail ───────────────────────────────────────────
+   The merchant picked a layout with no sidebar: a category strip over a
+   three-column grid. The rail is hidden rather than deleted, so the same
+   component still serves every other theme. Price and availability filters are
+   NOT in the strip yet — that is the one control this layout loses. */
+[data-store-theme='atelier'] aside {
+  display: none;
+}
+.atelier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 28px;
+  border-bottom: 1px solid #e1dacc;
+  padding-bottom: 14px;
+  margin-bottom: 34px;
+}
+.atelier-tabs button {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8c8474;
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+}
+.atelier-tabs button[data-on='true'] {
+  color: #1a1815;
+  border-bottom-color: #1a1815;
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────────────
+   Cormorant sets tighter than Inter at display sizes, so the copy block gets a
+   small inset of its own: at 1440 the headline's first letter was touching the
+   container edge and getting clipped. */
+[data-store-theme='atelier'] .max-w-2xl {
+  padding-left: 6px;
+}
+[data-store-theme='atelier'] .eyebrow {
+  letter-spacing: 0.3em;
+}
+/* Carousel arrows: hairline squares instead of glass circles. */
+[data-store-theme='atelier'] .glass {
+  background-color: rgba(246, 243, 238, 0.92);
+  color: #1a1815;
+  border: 1px solid #e1dacc;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────────
+   "Sell on Vendbase" is a dark pill in every other theme and the loudest thing
+   on an otherwise quiet page. Here it is a hairline link. */
+[data-store-theme='atelier'] nav a[href='/start'] {
+  background-color: transparent;
+  color: #1a1815;
+  border-radius: 0;
+  border-bottom: 1px solid #1a1815;
+  padding: 0 0 3px;
+  box-shadow: none;
+}
