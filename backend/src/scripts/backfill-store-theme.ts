@@ -58,7 +58,7 @@ async function run() {
   // rewriting data the script does not understand is worse than reporting it.
   const unknown = await stores
     .find(
-      { theme: { $exists: true, $nin: ['default', 'luxury', 'modern', 'minimal', 'fashion', 'marketplace'] } },
+      { theme: { $exists: true, $nin: ['default', 'luxury', 'modern', 'minimal', 'fashion', 'marketplace', 'atelier'] } },
       { projection: { _id: 1, slug: 1, theme: 1 } }
     )
     .toArray();
