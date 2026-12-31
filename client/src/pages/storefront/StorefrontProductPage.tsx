@@ -39,6 +39,9 @@ export default function StorefrontProductPage() {
   const [avgRating, setAvgRating] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
+  // Atelier quantity field: the draft string only exists so the input can be
+  // emptied while typing. `qty` stays the one value the add reads.
+  const [qtyDraft, setQtyDraft] = useState('1');
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [addingToCart, setAddingToCart] = useState(false);
 
@@ -106,6 +109,14 @@ export default function StorefrontProductPage() {
   // its `needsSize` gate exactly.
   const hasSizes = !!product?.sizes?.length;
   const needsSize = hasSizes && !selectedSize;
+
+  // One place that clamps a quantity into what the store can actually sell,
+  // so the buttons and the typed field cannot disagree.
+  const commitQty = (n: number) => {
+    const next = Math.min(product?.stock ?? 1, Math.max(1, n));
+    setQty(next);
+    setQtyDraft(String(next));
+  };
 
   const handleAddToCart = async () => {
     // Same answer as the catalogue card: say why, don't add. The old branch here
@@ -244,6 +255,46 @@ export default function StorefrontProductPage() {
                   Select a size to continue
                 </p>
               )}
+            </div>
+          )}
+
+          {/* Atelier: quantity is here and only here. Minus, a field you can
+              type into, plus — the same `qty` state the add already reads. */}
+          {product.stock > 0 && atelier && (
+            <div className="atelier-qty">
+              <span className="atelier-qty-label">Quantity</span>
+              <div className="atelier-qty-box">
+                <button
+                  type="button"
+                  onClick={() => commitQty(qty - 1)}
+                  disabled={qty <= 1}
+                  aria-label="Decrease quantity"
+                  className="atelier-qty-btn"
+                >−</button>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  aria-label="Quantity"
+                  value={qtyDraft}
+                  onChange={e => {
+                    const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 4);
+                    setQtyDraft(digits);
+                    const n = parseInt(digits, 10);
+                    if (!Number.isNaN(n) && n >= 1) setQty(Math.min(product.stock, n));
+                  }}
+                  onBlur={() => commitQty(parseInt(qtyDraft, 10) || 1)}
+                  className="atelier-qty-input"
+                />
+                <button
+                  type="button"
+                  onClick={() => commitQty(qty + 1)}
+                  disabled={qty >= product.stock}
+                  aria-label="Increase quantity"
+                  className="atelier-qty-btn"
+                >+</button>
+              </div>
+              <span className="atelier-qty-stock">{product.stock} available</span>
             </div>
           )}
 
