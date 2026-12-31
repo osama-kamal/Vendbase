@@ -19,7 +19,7 @@ import { AlertTriangle, Mail, Moon, Phone, ShoppingCart, Store as StoreIcon, Sun
 import { Store } from '../types';
 import { StorefrontProvider } from '../contexts/StorefrontContext';
 import { ThemeProvider } from '../theme/ThemeProvider';
-import { themeFromSearch } from '../theme/themes';
+import { resolveStorefrontTheme } from '../theme/themes';
 import ComparisonBar from './ComparisonBar';
 import { useDarkMode } from '../hooks/useDarkMode';
 import { useAppSelector } from '../hooks/useAppDispatch';
@@ -432,10 +432,12 @@ export default function StorefrontLayout() {
           Wraps only the layout, so nothing outside /s/:slug is affected, and it
           renders no DOM of its own — the tree below is unchanged.
 
-          `?theme=…` previews a theme on real data without saving it: it wins for
-          this render only, and the store record keeps whatever the merchant
-          chose. Unrecognised values fall through to the saved theme. */}
-      <ThemeProvider theme={themeFromSearch(location.search) ?? store.theme}>
+          `?theme=…` previews a theme on real data without saving it, and pins
+          itself for the rest of the tab so it survives navigation — clicking
+          into a product used to drop the parameter and snap back to the saved
+          theme. The store record keeps whatever the merchant chose.
+          Unrecognised values fall through to the saved theme. */}
+      <ThemeProvider theme={resolveStorefrontTheme(location.search, store.theme, slug!)}>
         {/* No background class here, deliberately.
             This div used to carry `bg-gradient-to-b from-amber-50 to-white`,
             which is both the pale yellow wash across the whole storefront AND
