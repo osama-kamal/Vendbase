@@ -33,12 +33,6 @@ export interface HeroSlide {
   cta: string;
   /** Where the CTA goes. Falls back to the scroll-to-products behaviour. */
   href?: string;
-  /**
-   * Optional motion for this slide: a muted, looping clip that stands in for
-   * the still. `position` is the CSS object-position, because a portrait clip
-   * inside a wide frame crops hard and the subject is rarely dead centre.
-   */
-  video?: { src: string; poster: string; position?: string };
 }
 
 // fm=webp appended to every URL — Unsplash serves WebP natively when requested.
@@ -294,48 +288,9 @@ export default function HeroCarousel({
             >
               {isMounted ? (
                 <>
-                  {sl.video ? (
-                    /* A slide may carry a clip instead of a still. Muted and
-                       inline so it autoplays everywhere, looping because the
-                       hero never sits idle waiting for a second slide. The
-                       poster is a frame of the clip itself, so the first paint
-                       is the video's own image rather than an empty box. */
-                    <>
-                      {/* Portrait clip in a wide frame: `cover` alone scales it
-                          to the width and throws away ~80% of the height, which
-                          on a 12-second head-and-shoulders shot is a giant
-                          close-up of one eye. So the clip itself is CONTAINED
-                          and pushed to the right edge — full frame, nothing
-                          cropped, proportions intact — and a blurred still of
-                          the same clip fills the rest of the banner so the
-                          frame is never letterboxed with flat colour. Narrow
-                          screens are the opposite case: there the frame is
-                          nearly portrait already, so `cover` fills it and the
-                          clip gets the whole width. */}
-                      <img
-                        src={sl.video.poster}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl opacity-70 lg:block"
-                      />
-                      <video
-                        className="absolute inset-0 h-full w-full object-cover lg:object-contain lg:object-right"
-                        style={{ objectPosition: sl.video.position ?? 'center 26%' }}
-                        src={sl.video.src}
-                        poster={sl.video.poster}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="auto"
-                        disablePictureInPicture
-                        aria-label={sl.alt}
-                      />
-                    </>
-                  ) : (
-                  /* fetchpriority (lowercase) is the correct HTML attribute name.
+                  {/* fetchpriority (lowercase) is the correct HTML attribute name.
                       React 18 types only expose camelCase fetchPriority, which
-                      warns at runtime, so it is spread as an untyped prop. */
+                      warns at runtime, so it is spread as an untyped prop. */}
                   <img
                     src={sl.image}
                     alt={sl.alt}
@@ -347,7 +302,6 @@ export default function HeroCarousel({
                     height="600"
                     {...({ fetchpriority: i === 0 ? 'high' : 'auto' } as object)}
                   />
-                  )}
                   {/* Two-axis scrim: keeps the photograph bright on the right
                       while guaranteeing text contrast on the left, with a bottom
                       pass to anchor the controls. */}
