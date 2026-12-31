@@ -96,7 +96,7 @@ export const THEME_CATALOGUE: ThemeMeta[] = [
     id: 'atelier',
     name: 'Atelier',
     description: 'Editorial and quiet. Bone ground, serif headings, no boxes and no elevation.',
-    swatches: ['#f6f3ee', '#fbf9f5', '#1a1815'],
+    swatches: ['#f6f3ee', '#fbf9f5', '#2b2118'],
     previewFont: '"Cormorant Garamond", Georgia, serif',
     previewRadius: '0rem',
   },
