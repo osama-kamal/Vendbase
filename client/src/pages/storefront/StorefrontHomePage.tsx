@@ -209,6 +209,9 @@ export default function StorefrontHomePage() {
   // This gives the effect a dep that always changes on a retry.
   const [reloadNonce, setReloadNonce] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
+  // Atelier: the price and availability filters live behind one control at the
+  // end of the category strip instead of in a rail.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   /**
    * ── Filters live in the URL, not in component state ─────────────────────────
@@ -572,6 +575,74 @@ export default function StorefrontHomePage() {
               {c.name}
             </button>
           ))}
+
+          {/* Price and availability are real filters, not decoration, so the
+              strip keeps them — one control, opening exactly those two. */}
+          <div className="atelier-filters">
+            <button
+              data-on={filtersOpen}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(v => !v)}
+            >
+              Filters{isNarrowing ? ' •' : ''}
+            </button>
+            {filtersOpen && (
+              <div className="atelier-filters-panel">
+                <div>
+                  <span className="atelier-filters-label">Price</span>
+                  <div className="mt-2 flex items-center gap-2">
+                    <input
+                      type="number" placeholder="Min" aria-label="Minimum price"
+                      className="atelier-filters-input" value={minInput}
+                      onChange={e => setMinInput(e.target.value)}
+                    />
+                    <span className="text-stone-400">—</span>
+                    <input
+                      type="number" placeholder="Max" aria-label="Maximum price"
+                      className="atelier-filters-input" value={maxInput}
+                      onChange={e => setMaxInput(e.target.value)}
+                    />
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
+                    {PRICE_BANDS.map(band => {
+                      const active = minPrice === band.min && maxPrice === band.max;
+                      return (
+                        <button
+                          key={band.label}
+                          aria-pressed={active}
+                          data-on={active}
+                          className="atelier-filters-band"
+                          onClick={() => updateParams(
+                            active ? { min: null, max: null } : { min: band.min, max: band.max }
+                          )}
+                        >
+                          {band.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <span className="atelier-filters-label">Availability</span>
+                  <label className="mt-2 flex cursor-pointer items-center gap-2.5 text-[13px] text-stone-600">
+                    <input
+                      type="checkbox" checked={inStock}
+                      onChange={e => updateParams({ stock: e.target.checked })}
+                    />
+                    In stock only
+                  </label>
+                  <button
+                    onClick={() => updateParams({ sale: !onSale })}
+                    aria-pressed={onSale}
+                    data-on={onSale}
+                    className="atelier-filters-band mt-2 w-full"
+                  >
+                    On sale
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
       )}
 
