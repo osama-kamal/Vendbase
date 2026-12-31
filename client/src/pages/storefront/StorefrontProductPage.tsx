@@ -322,7 +322,11 @@ export default function StorefrontProductPage() {
       )}
 
       {/* Reviews */}
-      <div>
+      {/* Atelier's Complete the look row sits directly above this block, and the
+          reviews heading had no top margin of its own — it collided with the
+          row's product names. The spacing is scoped to the theme so the other
+          themes keep their existing rhythm. */}
+      <div className={atelier ? 'mt-20' : undefined}>
         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
           Reviews {reviews.length > 0 && <span className="ml-2 text-sm font-normal text-gray-500">· avg {avgRating.toFixed(1)}/5</span>}
         </h2>
