@@ -10,7 +10,7 @@
  * test `store-theme.integration.test.ts` pins the server's list.
  */
 
-export const STORE_THEMES = ['default', 'luxury', 'modern', 'minimal', 'fashion', 'marketplace'] as const;
+export const STORE_THEMES = ['default', 'luxury', 'modern', 'minimal', 'fashion', 'marketplace', 'atelier'] as const;
 export type StoreTheme = typeof STORE_THEMES[number];
 
 export const DEFAULT_STORE_THEME: StoreTheme = 'default';
@@ -92,7 +92,29 @@ export const THEME_CATALOGUE: ThemeMeta[] = [
     previewFont: 'Inter, sans-serif',
     previewRadius: '0.5rem',
   },
+  {
+    id: 'atelier',
+    name: 'Atelier',
+    description: 'Editorial and quiet. Bone ground, serif headings, no boxes and no elevation.',
+    swatches: ['#f6f3ee', '#fbf9f5', '#1a1815'],
+    previewFont: '"Cormorant Garamond", Georgia, serif',
+    previewRadius: '0rem',
+  },
 ];
+
+/**
+ * Theme preview from the URL.
+ *
+ * `?theme=atelier` renders a storefront in a theme without writing it to the
+ * store record, so a theme can be looked at on real data before it is saved.
+ * Presentation only: the saved value is untouched, and anything unrecognised
+ * returns null so the store's own theme stays in effect.
+ */
+export function themeFromSearch(search: string): StoreTheme | null {
+  const value = new URLSearchParams(search).get('theme');
+  if (!value) return null;
+  return STORE_THEMES.includes(value as StoreTheme) ? (value as StoreTheme) : null;
+}
 
 export function getThemeMeta(id: StoreTheme): ThemeMeta {
   return THEME_CATALOGUE.find(t => t.id === id) ?? THEME_CATALOGUE[0];
