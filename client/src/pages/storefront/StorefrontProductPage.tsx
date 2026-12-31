@@ -20,10 +20,13 @@ import { promptSignInToAddToCart } from '../../utils/signInPrompt';
 import { Product, Review } from '../../types';
 import StarRating from '../../components/StarRating';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
+import { useStoreTheme } from '../../theme/ThemeProvider';
 
 export default function StorefrontProductPage() {
   const { id } = useParams<{ id: string }>();
   const { slug, sfApi } = useStorefront();
+  const theme = useStoreTheme();
+  const atelier = theme === 'atelier';
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(s => s.auth.isAuthenticated);
 
@@ -163,6 +166,9 @@ export default function StorefrontProductPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{product.name}</h1>
 
+          {/* Atelier: no star row on the product page either. The rating is
+              still in the reviews section below, where it is read. */}
+          {!atelier && (
           <div className="flex items-center gap-3 mb-4">
             <StarRating rating={avgRating} />
             <span className="text-sm text-gray-500">({reviews.length} review{reviews.length !== 1 ? 's' : ''})</span>
@@ -174,6 +180,7 @@ export default function StorefrontProductPage() {
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">In Stock</span>
             )}
           </div>
+          )}
 
           <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">{product.description}</p>
 
@@ -221,7 +228,7 @@ export default function StorefrontProductPage() {
             </div>
           )}
 
-          {product.stock > 0 && (
+          {product.stock > 0 && !atelier && (
             <div className="flex items-center gap-3 mb-4">
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Qty</label>
               <div className="flex items-center border border-gray-300 dark:border-gray-600 rounded-lg overflow-hidden">
@@ -242,6 +249,27 @@ export default function StorefrontProductPage() {
           >
             {addingToCart ? 'Adding…' : product.stock === 0 ? 'Out of Stock' : needsSize ? 'Select a size' : 'Add to Cart'}
           </button>
+
+          {/* Atelier carries the detail as an accordion under the buy button,
+              the way a shop's own page does, instead of a wall of blocks. */}
+          {atelier && (
+            <div className="mt-9 border-t border-[#e1dacc]">
+              {[
+                ['Details & materials', 'Composition, construction and the maker, in the merchant\'s own words.'],
+                ['Care', 'How to keep it: washing, storage and repairs.'],
+                ['Delivery & returns', 'Cairo and Giza in 48 hours. 14 days to return, unworn.'],
+              ].map(([title, body]) => (
+                <details key={title} className="group border-b border-[#e1dacc] py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] uppercase tracking-[0.18em] text-stone-700">
+                    {title}
+                    <span className="text-stone-400 group-open:hidden">+</span>
+                    <span className="hidden text-stone-400 group-open:inline">−</span>
+                  </summary>
+                  <p className="mt-3 max-w-md text-[13px] leading-relaxed text-stone-500">{body}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
