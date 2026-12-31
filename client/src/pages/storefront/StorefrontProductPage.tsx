@@ -17,7 +17,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks/useAppDispatch';
 import { recordRecentlyViewed } from '../../hooks/useRecentlyViewed';
 import { useAddToCart } from '../../hooks/useCart';
 import { promptSignInToAddToCart } from '../../utils/signInPrompt';
-import { Product, Review } from '../../types';
+import { Product, Review, PaginatedResponse } from '../../types';
 import StarRating from '../../components/StarRating';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
 import { useStoreTheme } from '../../theme/ThemeProvider';
@@ -27,6 +27,9 @@ export default function StorefrontProductPage() {
   const { slug, sfApi } = useStorefront();
   const theme = useStoreTheme();
   const atelier = theme === 'atelier';
+  // "Complete the look": the same catalogue endpoint the storefront already
+  // uses, narrowed to this product's category. No new API surface.
+  const [related, setRelated] = useState<Product[]>([]);
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(s => s.auth.isAuthenticated);
 
@@ -64,6 +67,22 @@ export default function StorefrontProductPage() {
       })
       .catch(() => {});
   }, [sfApi, id]);
+
+  // Related products for the atelier "Complete the look" row. Reuses the
+  // catalogue endpoint the storefront already calls; only the current product
+  // is filtered out, and a failure leaves the row out rather than breaking the
+  // page.
+  useEffect(() => {
+    if (!atelier || !product?.categoryId) return;
+    sfApi.get<{ data: PaginatedResponse<Product> }>('/products', {
+      params: { category: product.categoryId, limit: 6 },
+    })
+      .then(res => {
+        const list = res.data.data.data.filter(p => p._id !== product._id);
+        setRelated(list.slice(0, 3));
+      })
+      .catch(() => setRelated([]));
+  }, [sfApi, atelier, product?._id, product?.categoryId]);
 
   /**
    * Adds through the shared cart mutation rather than posting directly.
@@ -272,6 +291,35 @@ export default function StorefrontProductPage() {
           )}
         </div>
       </div>
+
+      {/* Atelier: three more pieces from the same category, the way a shop's
+          own product page ends. Fetched from /products, no new endpoint. */}
+      {atelier && related.length > 0 && (
+        <section className="mt-20">
+          <div className="mb-6 flex items-end justify-between border-b border-[#e1dacc] pb-4">
+            <h2 className="text-[26px]">Complete the look</h2>
+            <Link to={`/s/${slug}`} className="text-[10px] uppercase tracking-[0.2em] text-stone-500">
+              View all →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-9 sm:grid-cols-3">
+            {related.map(p => (
+              <Link key={p._id} to={`/s/${slug}/products/${p._id}`} className="group block">
+                <div className="aspect-square overflow-hidden bg-[#eae5da]">
+                  {p.images?.[0] && (
+                    <img src={p.images[0]} alt={p.name}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  )}
+                </div>
+                <div className="mt-4 flex items-baseline justify-between gap-4">
+                  <span className="text-[14px] text-stone-900">{p.name}</span>
+                  <span className="text-[12px] tracking-[0.12em] text-stone-600">${p.price.toFixed(2)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Reviews */}
       <div>
