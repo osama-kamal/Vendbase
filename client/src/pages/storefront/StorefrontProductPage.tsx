@@ -232,7 +232,7 @@ export default function StorefrontProductPage() {
               second click on the chosen size clears it. */}
           {hasSizes && product.stock > 0 && (
             <div className="mb-4">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Size</label>
+              <label className={atelier ? 'atelier-size-label' : 'text-sm font-medium text-gray-700 dark:text-gray-300'}>Size</label>
               <div className="mt-2 flex flex-wrap gap-2">
                 {product.sizes.map(size => (
                   <button
@@ -240,9 +240,15 @@ export default function StorefrontProductPage() {
                     onClick={() => setSelectedSize(s => (s === size ? null : size))}
                     aria-pressed={selectedSize === size}
                     className={`min-w-[42px] rounded-lg px-3 py-2 text-sm font-semibold transition-all ${
+                      atelier ? 'atelier-size' : ''
+                    } ${
                       selectedSize === size
-                        ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                        ? atelier
+                          ? 'is-on'
+                          : 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'
+                        : atelier
+                          ? ''
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
                     }`}
                   >
                     {size}
