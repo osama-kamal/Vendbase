@@ -1,0 +1,152 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   ATELIER THEME
+
+   Editorial. A bone ground, a display serif for headings, square corners and
+   no elevation: the product photograph is the card, so the chrome around it
+   gets out of the way.
+
+   Same contract as every other block in index.css — presentation only, colour
+   scoped to `:not(.dark)`, geometry applied in both schemes. The product tile
+   itself is a component variant (`ProductCard variant="atelier"`); the rules
+   below only set type and tone on the parts of it that stay.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+html[data-store-theme='atelier']:not(.dark),
+html[data-store-theme='atelier']:not(.dark) body {
+  background-color: #f6f3ee;
+}
+
+/* ── Type ───────────────────────────────────────────────────────────────────
+   Cormorant for headings only. Body copy stays on Inter: a serif at 13px on
+   bone is harder to read than it is elegant, and prices and sizes need to be
+   scanned, not admired. */
+[data-store-theme='atelier'] h1,
+[data-store-theme='atelier'] h2 {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* No size overrides here on purpose: the hero headline and the section
+   headings already carry their own scale, and a theme that rewrites font-size
+   silently flattens the hero. Face, weight and tracking are the theme's job. */
+
+/* Chrome type: tracked small caps, the way a shop labels a rail. */
+[data-store-theme='atelier'] .eyebrow,
+[data-store-theme='atelier'] .smallcaps {
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────────
+   No blur, no white glass: a bone bar over a bone page, separated by a
+   hairline. */
+[data-store-theme='atelier'] nav.sticky {
+  background-color: #f6f3ee;
+  backdrop-filter: none;
+  border-bottom-color: #e1dacc;
+  box-shadow: none;
+}
+[data-store-theme='atelier'] nav.sticky a,
+[data-store-theme='atelier'] nav.sticky button {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+/* ── Surfaces ───────────────────────────────────────────────────────────────
+   Square and flat. Anything that was a card becomes a hairline panel. */
+[data-store-theme='atelier'] .surface,
+[data-store-theme='atelier'] .card,
+[data-store-theme='atelier'] .tile {
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-store-theme='atelier']:not(.dark) .surface,
+html[data-store-theme='atelier']:not(.dark) .card {
+  background-color: #fbf9f5;
+  border-color: #e1dacc;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────────
+   Ink fill, tracked caps, no radius. A pill button on an editorial grid is the
+   one shape that undoes the whole thing. */
+[data-store-theme='atelier'] .btn,
+[data-store-theme='atelier'] .btn-primary,
+[data-store-theme='atelier'] .btn-secondary {
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 11px;
+  box-shadow: none;
+}
+[data-store-theme='atelier'] .btn-brand {
+  background-image: none;
+  background-color: #1a1815;
+  color: #f6f3ee;
+  box-shadow: none;
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────────────
+   Set type on the photograph instead of a filled pill. */
+[data-store-theme='atelier'] .badge {
+  border-radius: 0;
+  background-color: #f6f3ee;
+  color: #1a1815;
+  box-shadow: none;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+/* ── Filter rail ────────────────────────────────────────────────────────────
+   Square controls, so the rail belongs to the same kit as the buttons. */
+[data-store-theme='atelier'] aside button,
+[data-store-theme='atelier'] aside input,
+[data-store-theme='atelier'] aside select {
+  border-radius: 0;
+}
+
+/* ── The product tile ───────────────────────────────────────────────────────
+   Everything below belongs to `ProductCard variant="atelier"`. */
+[data-store-theme='atelier'] .atelier-card h3 {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  min-height: 0;
+}
+
+/* Size options read as a list of choices, not as pills. The component keeps
+   them as buttons with aria-pressed, so the selected state stays announced. */
+[data-store-theme='atelier'] .atelier-card button[aria-pressed] {
+  border-radius: 0;
+  border: 1px solid #dcd4c6;
+  background-color: transparent;
+  color: #6e6759;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 8px;
+}
+[data-store-theme='atelier'] .atelier-card button[aria-pressed='true'] {
+  background-color: #1a1815;
+  border-color: #1a1815;
+  color: #f6f3ee;
+}
+
+/* The wishlist heart is a filled white circle everywhere else; here it is a
+   hairline square, the same as the badges. */
+[data-store-theme='atelier'] .atelier-card button[aria-label$='wishlist'] {
+  border-radius: 0;
+  background-color: rgba(246, 243, 238, 0.92);
+  box-shadow: none;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────────
+   The storefront footer is a dark block in every theme. Under Atelier it keeps
+   its ink ground; only the corner radius goes. */
+[data-store-theme='atelier'] footer {
+  border-radius: 0;
+}
