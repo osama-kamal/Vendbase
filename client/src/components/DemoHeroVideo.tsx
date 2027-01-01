@@ -105,7 +105,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
             dragon, fire and him — with no side crop. */}
         <div className="relative hidden lg:block">
           <video
-            className="block w-full aspect-[2560/1096] max-h-[calc(100vh-4rem)] object-cover"
+            className="block w-full aspect-[2560/1096] min-h-[480px] max-h-[calc(100vh-4rem)] object-cover"
             src={DRAGON_VIDEO.desktop}
             poster={DRAGON_VIDEO.desktopPoster}
             autoPlay
