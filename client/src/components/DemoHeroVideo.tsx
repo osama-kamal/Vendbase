@@ -1,23 +1,25 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
 /**
  * The demo store's hero.
  *
- * Two layouts live in this one file, chosen by HERO_LAYOUT below.
+ * Three looks live in this one file.
  *
- * · 'split' — the layout he approved, and the one that is live: the clip in its
- *   own panel with the copy beside it on the bone ground. The clip is 720×1280
- *   (9:16) and the panel matches that ratio exactly, so nothing is cropped at
- *   any width, on desktop or on a phone.
+ * · Default — the layout he approved: the suit clip in its own 9:16 panel with
+ *   the copy beside it on the bone ground. Panel ratio and source ratio match,
+ *   so nothing is cropped at any width.
  *
- * · 'full-bleed' — the desktop-only variant built for the full-width request:
- *   the clip across the whole page width with the copy laid over it, plus two
- *   soft washes so the words hold at any frame. It is parked here, not deleted.
- *   Across 1425px of width only about a quarter of a vertical clip's height
- *   fits, so it can show his head or his body, not both; it is waiting for the
- *   landscape hero clip, at which point flipping HERO_LAYOUT brings the
- *   full-width hero back. The phone layout is identical in both variants.
+ * · `?hero=dragon` — the dragon cut, a variant for him to look at. Desktop gets
+ *   the wide 2560×1096 clip across the full page width with the copy laid over
+ *   it; phone gets the vertical cut at its own 9:16 with the copy
+ *   below on the bone ground, so the phone needs no scrim at all. Only one
+ *   gradient is used on desktop, along the bottom, and it is kept light because
+ *   the scene is already dark where the words sit.
+ *
+ * · 'full-bleed' (parked behind HERO_LAYOUT) — the suit clip stretched across
+ *   the full width. It can only show a horizontal slice of a vertical clip, so
+ *   it waits for a landscape suit clip; flipping the flag brings it back.
  *
  * Demo store only. Presentation only; the shared carousel still serves every
  * other tenant untouched.
@@ -40,8 +42,118 @@ const HERO_VIDEO = {
   poster: '/demo/hero-suit-poster.jpg',
 };
 
+/** The dragon cut: a wide clip for desktop, a vertical one for phone. */
+const DRAGON_VIDEO = {
+  desktop: '/demo/dragon-wide.mp4',
+  desktopPoster: '/demo/dragon-frame-wide.jpg',
+  phone: '/demo/dragon-phone-hero.mp4',
+  phonePoster: '/demo/dragon-frame-vertical.jpg',
+};
+
+const SCROLL_TO_PRODUCTS = () => {
+  setTimeout(() => {
+    document.querySelector('[data-products-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+};
+
 export default function DemoHeroVideo({ base }: { base: string }) {
-  /* ── Parked: the full-width desktop hero, for the landscape clip. ───────── */
+  const [searchParams] = useSearchParams();
+  const isDragon = searchParams.get('hero') === 'dragon';
+
+  /* ── The dragon variant, behind ?hero=dragon. ─────────────────────────── */
+  if (isDragon) {
+    return (
+      <section className="w-full" aria-label="Featured promotion">
+        {/* Phone: the vertical cut at its own 9:16, copy on the bone ground
+            below it — no scrim, nothing over the scene. */}
+        <div className="lg:hidden">
+          <video
+            className="block w-full aspect-[9/16] object-cover"
+            src={DRAGON_VIDEO.phone}
+            poster={DRAGON_VIDEO.phonePoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-label="The shop owner in a black suit, a dragon behind him"
+          />
+          <div className="px-4 py-8 sm:px-6">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-10 bg-[#2b2118]/60" aria-hidden="true" />
+              <span className="text-[11px] uppercase tracking-[0.26em] text-[#6e6759]">Just In</span>
+            </div>
+            <h2 className="mt-5 text-[1.75rem] leading-[1.08] tracking-[-0.02em] text-[#2b2118] sm:text-[2.25rem]">
+              New arrivals, freshly stocked
+            </h2>
+            <div className="mt-7">
+              <Link
+                to={`${base}?sort=newest`}
+                className="inline-flex items-center gap-2 bg-[#2b2118] px-6 py-3 text-sm font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21]"
+                onClick={SCROLL_TO_PRODUCTS}
+              >
+                Shop new arrivals
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop: the wide cut across the full width, copy laid over it. The
+            band keeps the clip's own 2.34:1 ratio so the whole scene shows —
+            dragon, fire and him — with no side crop. */}
+        <div className="relative hidden lg:block">
+          <video
+            className="block w-full aspect-[2560/1096] max-h-[calc(100vh-4rem)] object-cover"
+            src={DRAGON_VIDEO.desktop}
+            poster={DRAGON_VIDEO.desktopPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-label="The shop owner in a black suit, a dragon breathing fire behind him"
+          />
+
+          {/* One light wash along the bottom edge, where the words sit. The
+              scene is already dark there; this only holds the copy. */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0705]/80 via-[#0b0705]/20 to-transparent"
+            aria-hidden="true"
+          />
+
+          <div className="absolute inset-0 flex items-end">
+            <div className="w-full px-6 pb-10 xl:px-10 xl:pb-12">
+              <div className="max-w-xl">
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-10 bg-[#f6f3ee]/70" aria-hidden="true" />
+                  <span className="text-[12px] uppercase tracking-[0.26em] text-[#f6f3ee]/85">Just In</span>
+                </div>
+                <h2 className="mt-5 text-[3rem] leading-[1.03] tracking-[-0.02em] text-[#f6f3ee] xl:text-[3.5rem]">
+                  New arrivals, freshly stocked
+                </h2>
+                <p className="mt-5 text-[17px] leading-relaxed text-[#f6f3ee]/85">{SUPPORTING_LINE}</p>
+                <div className="mt-8">
+                  <Link
+                    to={`${base}?sort=newest`}
+                    className="inline-flex items-center gap-2 bg-[#f6f3ee] px-8 py-4 text-base font-semibold text-[#2b2118] transition-colors hover:bg-white"
+                    onClick={SCROLL_TO_PRODUCTS}
+                  >
+                    Shop new arrivals
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  /* ── Parked: the full-width suit hero, for a landscape suit clip. ──────── */
   if (HERO_LAYOUT === 'full-bleed') {
     return (
       <section className="w-full" aria-label="Featured promotion">
@@ -71,11 +183,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
               <Link
                 to={`${base}?sort=newest`}
                 className="inline-flex items-center gap-2 bg-[#2b2118] px-6 py-3 text-sm font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21]"
-                onClick={() => {
-                  setTimeout(() => {
-                    document.querySelector('[data-products-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }, 100);
-                }}
+                onClick={SCROLL_TO_PRODUCTS}
               >
                 Shop new arrivals
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -127,11 +235,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
                   <Link
                     to={`${base}?sort=newest`}
                     className="inline-flex items-center gap-2 bg-[#f6f3ee] px-8 py-4 text-base font-semibold text-[#2b2118] transition-colors hover:bg-white"
-                    onClick={() => {
-                      setTimeout(() => {
-                        document.querySelector('[data-products-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }, 100);
-                    }}
+                    onClick={SCROLL_TO_PRODUCTS}
                   >
                     Shop new arrivals
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -188,11 +292,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
               <Link
                 to={`${base}?sort=newest`}
                 className="inline-flex items-center gap-2 bg-[#2b2118] px-6 py-3 text-sm font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21] lg:px-8 lg:py-4 lg:text-base"
-                onClick={() => {
-                  setTimeout(() => {
-                    document.querySelector('[data-products-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }, 100);
-                }}
+                onClick={SCROLL_TO_PRODUCTS}
               >
                 Shop new arrivals
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
