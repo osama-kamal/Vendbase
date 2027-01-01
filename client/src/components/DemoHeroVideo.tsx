@@ -48,8 +48,8 @@ const HERO_VIDEO = {
  * the hero streams in about a megabyte each instead of twenty.
  */
 const DRAGON_VIDEO = {
-  desktop: '/demo/dragon-desktop.mp4',
-  desktopPoster: '/demo/dragon-desktop-frame.jpg',
+  desktop: '/demo/dragon-desktop-v6.mp4',
+  desktopPoster: '/demo/dragon-desktop-frame-v6.jpg',
   phone: '/demo/dragon-phone-v5.mp4',
   phonePoster: '/demo/dragon-phone-frame-v5.jpg',
 };
