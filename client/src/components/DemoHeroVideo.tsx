@@ -4,9 +4,17 @@ import { ArrowRight } from 'lucide-react';
 /**
  * The demo store's hero.
  *
- * Three looks live in this one file.
+ * Four looks live in this one file.
  *
- * · Default — the layout he approved: the suit clip in its own 9:16 panel with
+ * · Default — the published hero: the tall suit band, 1600×960, full width
+ *   under the nav, pure picture with no text or gradient on it, and the copy
+ *   (eyebrow, headline, supporting line, button) on the bone ground below the
+ *   band. No parameter is needed to get it.
+ *
+ * · `?hero=suit2` — the same band, kept as an explicit alias so older links
+ *   still land on it.
+ *
+ * · `?hero=split` — the earlier look: the suit clip in its own 9:16 panel with
  *   the copy beside it on the bone ground. Panel ratio and source ratio match,
  *   so nothing is cropped at any width.
  *
