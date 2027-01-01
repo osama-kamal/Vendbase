@@ -408,3 +408,67 @@ html[data-store-theme='atelier']:not(.dark) .card {
   border-color: var(--atelier-ink);
   color: #f6f3ee;
 }
+
+/* ── No blue, anywhere ──────────────────────────────────────────────────────
+   The store's brand colour is Tailwind blue, and it arrives wherever a control
+   is selected or focused: the active checkout step, the size row, the payment
+   toggle, links, and the browser's own focus ring. Under Atelier every one of
+   those reads ink or a warm neutral instead, so the page never turns blue when
+   he clicks something. Scoped to the theme: every other tenant keeps its brand
+   colour untouched. */
+[data-store-theme='atelier'] {
+  accent-color: var(--atelier-ink);
+}
+[data-store-theme='atelier'] ::selection {
+  background-color: var(--atelier-ink);
+  color: #f6f3ee;
+}
+[data-store-theme='atelier'] :focus,
+[data-store-theme='atelier'] :focus-visible {
+  outline: 1px solid var(--atelier-ink);
+  outline-offset: 2px;
+}
+[data-store-theme='atelier'] :focus:not(:focus-visible) {
+  outline: none;
+}
+[data-store-theme='atelier'] :focus-visible {
+  box-shadow: none;
+}
+
+/* Solid brand fills become ink. */
+[data-store-theme='atelier'] [class*='bg-primary-5'],
+[data-store-theme='atelier'] [class*='bg-primary-6'],
+[data-store-theme='atelier'] [class*='bg-primary-7'],
+[data-store-theme='atelier'] [class*='bg-primary-8'],
+[data-store-theme='atelier'] [class*='bg-primary-9'],
+[data-store-theme='atelier'] [class*='hover:bg-primary-']:hover {
+  background-color: var(--atelier-ink) !important;
+}
+/* Tinted brand backgrounds become warm neutrals. */
+[data-store-theme='atelier'] [class*='bg-primary-50'],
+[data-store-theme='atelier'] [class*='bg-primary-100'] {
+  background-color: #efeae1 !important;
+}
+[data-store-theme='atelier'] [class*='bg-primary-200'],
+[data-store-theme='atelier'] [class*='bg-primary-300'],
+[data-store-theme='atelier'] [class*='bg-primary-400'] {
+  background-color: #dcd4c6 !important;
+}
+/* Brand text, borders and rings. */
+[data-store-theme='atelier'] [class*='text-primary-'],
+[data-store-theme='atelier'] [class*='hover:text-primary-']:hover {
+  color: var(--atelier-ink) !important;
+}
+[data-store-theme='atelier'] [class*='border-primary-5'],
+[data-store-theme='atelier'] [class*='border-primary-6'],
+[data-store-theme='atelier'] [class*='border-primary-7'] {
+  border-color: var(--atelier-ink) !important;
+}
+[data-store-theme='atelier'] [class*='border-primary-2'],
+[data-store-theme='atelier'] [class*='border-primary-3'],
+[data-store-theme='atelier'] [class*='border-primary-4'] {
+  border-color: #dcd4c6 !important;
+}
+[data-store-theme='atelier'] [class*='ring-primary-'] {
+  --tw-ring-color: var(--atelier-ink) !important;
+}
