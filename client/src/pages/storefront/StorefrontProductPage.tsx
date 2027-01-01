@@ -369,7 +369,7 @@ export default function StorefrontProductPage() {
               <Link key={p._id} to={`/s/${slug}/products/${p._id}`} className="group block">
                 <div className="aspect-[2/3] overflow-hidden bg-[#eae5da]">
                   {p.images?.[0] && (
-                    <img src={p.images[0]} alt={p.name}
+                    <img src={p.cardImage ?? p.images[0]} alt={p.name}
                       className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
                   )}
                 </div>
