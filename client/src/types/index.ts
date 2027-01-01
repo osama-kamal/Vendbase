@@ -24,6 +24,8 @@ export interface Product {
   stock: number;
   categoryId: string;
   images: string[];
+  /** Product-only shot that leads cards, grids and lists. */
+  cardImage?: string;
   sizes: string[];
   isDeleted: boolean;
   inStock: boolean;
@@ -269,6 +271,7 @@ export interface WishlistProduct {
   name: string;
   price: number;
   images: string[];
+  cardImage?: string;
   stock: number;
   averageRating: number;
 }
