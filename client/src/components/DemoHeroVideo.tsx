@@ -76,7 +76,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
       {/* ── Desktop: the clip across the full width, copy laid over it. ─────── */}
       <div className="relative hidden lg:block">
         <video
-          className="block h-[68vh] max-h-[760px] min-h-[480px] w-full object-cover object-[50%_20%]"
+          className="block h-[80vh] max-h-[820px] min-h-[520px] w-full object-cover object-[50%_8%]"
           src={HERO_VIDEO.src}
           poster={HERO_VIDEO.poster}
           autoPlay
