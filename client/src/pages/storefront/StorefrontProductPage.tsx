@@ -21,10 +21,15 @@ import { Product, Review, PaginatedResponse } from '../../types';
 import StarRating from '../../components/StarRating';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
 import { useStoreTheme } from '../../theme/ThemeProvider';
+import { useTenant } from '../../hooks/useTenant';
+import { formatCurrency } from '../../utils/format';
 
 export default function StorefrontProductPage() {
   const { id } = useParams<{ id: string }>();
   const { slug, sfApi } = useStorefront();
+  // Prices are shown in the tenant's own currency (EGP here), never the
+  // formatter's USD fallback.
+  const { currency } = useTenant();
   const theme = useStoreTheme();
   const atelier = theme === 'atelier';
   // "Complete the look": the same catalogue endpoint the storefront already
@@ -217,12 +222,12 @@ export default function StorefrontProductPage() {
           <div className="mb-6">
             {hasDiscount ? (
               <div className="flex items-center gap-3">
-                <span className="text-3xl font-bold text-red-600 dark:text-red-400">${discountedPrice.toFixed(2)}</span>
-                <span className="text-xl text-gray-500 line-through">${product.price.toFixed(2)}</span>
+                <span className="text-3xl font-bold text-red-600 dark:text-red-400">{formatCurrency(discountedPrice, currency)}</span>
+                <span className="text-xl text-gray-500 line-through">{formatCurrency(product.price, currency)}</span>
                 <span className="bg-red-500 text-white px-2 py-1 rounded-md text-sm font-bold">-{product.discount}% OFF</span>
               </div>
             ) : (
-              <p className="text-3xl font-bold text-gray-900 dark:text-white">${product.price.toFixed(2)}</p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white">{formatCurrency(product.price, currency)}</p>
             )}
           </div>
 
@@ -370,7 +375,7 @@ export default function StorefrontProductPage() {
                 </div>
                 <div className="mt-4 flex items-baseline justify-between gap-4">
                   <span className="text-[14px] text-stone-900">{p.name}</span>
-                  <span className="text-[12px] tracking-[0.12em] text-stone-600">${p.price.toFixed(2)}</span>
+                  <span className="text-[12px] tracking-[0.12em] text-stone-600">{formatCurrency(p.price, currency)}</span>
                 </div>
               </Link>
             ))}
