@@ -74,8 +74,8 @@ export default function WishlistPage() {
           >
             <Link to={`/products/${p._id}`} className="block">
               <div className="aspect-square bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                {p.images[0] ? (
-                  <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-200" />
+                {p.cardImage ?? p.images[0] ? (
+                  <img src={p.cardImage ?? p.images[0]} alt={p.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-200" />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-gray-300 dark:text-gray-600"><Package className="h-8 w-8" strokeWidth={1.25} aria-hidden="true" /></div>
                 )}
