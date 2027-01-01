@@ -5,7 +5,7 @@
  * Axios instance from StorefrontContext so all API calls carry X-Store-Slug.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -22,6 +22,7 @@ import { useDebounce } from '../../hooks/useDebounce';
 import ProductCard from '../../components/ProductCard';
 import { useStoreTheme } from '../../theme/ThemeProvider';
 import HeroCarousel, { HeroSlide } from '../../components/HeroCarousel';
+import DemoHeroVideo from '../../components/DemoHeroVideo';
 import StorefrontWidgets from '../../components/StorefrontWidgets';
 import { ProductCardSkeleton } from '../../components/Skeleton';
 import { Category, Product, PaginatedResponse } from '../../types';
@@ -131,10 +132,10 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
  * need a facet aggregation the products endpoint does not expose yet.
  */
 const PRICE_BANDS: Array<{ label: string; min: string; max: string }> = [
-  { label: 'Under 100', min: '', max: '100' },
-  { label: '100 – 500', min: '100', max: '500' },
-  { label: '500 – 1000', min: '500', max: '1000' },
-  { label: '1000 +', min: '1000', max: '' },
+  { label: 'Under 2,000', min: '', max: '2000' },
+  { label: '2,000 – 5,000', min: '2000', max: '5000' },
+  { label: '5,000 – 10,000', min: '5000', max: '10000' },
+  { label: '10,000 +', min: '10000', max: '' },
 ];
 
 /**
@@ -197,6 +198,7 @@ export default function StorefrontHomePage() {
   const theme = useStoreTheme();
   const atelier = theme === 'atelier';
   const gridClass = atelier ? ATELIER_GRID_CLASS : GRID_CLASS;
+
 
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
@@ -493,13 +495,19 @@ export default function StorefrontHomePage() {
           between them and their results is an obstacle. Reordering (sort) does
           NOT hide it — see isNarrowing. It returns when filters are cleared. */}
       {!isNarrowing && (
-        <HeroCarousel
-          fullBleed
-          height="compact"
-          accent="neutral"
-          shellClass="storefront-shell"
-          slides={storefrontSlides(`/s/${slug}`)}
-        />
+        slug === 'demo-store' ? (
+          /* The demo store's hero is his own clip in a 9:16 panel beside the
+             copy — see the component for why a wide banner could not hold it. */
+          <DemoHeroVideo base={`/s/${slug}`} />
+        ) : (
+          <HeroCarousel
+            fullBleed
+            height="compact"
+            accent="neutral"
+            shellClass="storefront-shell"
+            slides={storefrontSlides(`/s/${slug}`)}
+          />
+        )
       )}
 
       <div className="storefront-shell py-10">

@@ -88,7 +88,7 @@ export default function ComparePage() {
                       ×
                     </button>
                     <img
-                      src={product.images[0]}
+                      src={product.cardImage ?? product.images[0]}
                       alt={product.name}
                       className="w-32 h-32 object-cover rounded-lg mx-auto mb-3"
                     />

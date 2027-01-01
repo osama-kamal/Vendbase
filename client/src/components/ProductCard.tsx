@@ -10,6 +10,8 @@ import { addToComparison, removeFromComparison } from '../store/comparisonSlice'
 import { addNotification } from '../store/notificationSlice';
 import { useAppDispatch, useAppSelector } from '../hooks/useAppDispatch';
 import { useAddToCart } from '../hooks/useCart';
+import { useTenant } from '../hooks/useTenant';
+import { formatCurrency } from '../utils/format';
 import { promptSignInToAddToCart } from '../utils/signInPrompt';
 import toast from 'react-hot-toast';
 
@@ -63,7 +65,12 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
   // ── React Query optimistic cart mutation ───────────────────────────────────
   const addToCart = useAddToCart();
 
-  const image = product.images?.[0] ?? null;
+  // The currency the price is shown in comes from the tenant on screen, not
+  // from the formatter's USD fallback: this store prices in EGP.
+  const { currency } = useTenant();
+
+  // The card leads with the product-only shot; the gallery keeps his worn shot.
+  const image = product.cardImage ?? product.images?.[0] ?? null;
   const isOutOfStock = product.stock === 0;
   const isLowStock = product.stock > 0 && product.stock <= 3;
   const hasDiscount = product.discount > 0;
@@ -185,7 +192,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
         {/* Portrait 3:4 in editorial mode. A square crop is the e-commerce
             default; fashion and lifestyle photography is shot portrait, and the
             taller frame is most of why a luxury grid looks considered. */}
-        <div className={`relative overflow-hidden bg-ivory-100 dark:bg-stone-900 ${editorial ? 'aspect-[3/4]' : atelier ? 'aspect-square' : 'aspect-square bg-gray-100 dark:bg-gray-800'}`}>
+        <div className={`relative overflow-hidden bg-ivory-100 dark:bg-stone-900 ${editorial ? 'aspect-[3/4]' : atelier ? 'aspect-[2/3]' : 'aspect-square bg-gray-100 dark:bg-gray-800'}`}>
           {!imgLoaded && <div className="absolute inset-0 shimmer" />}
           {image ? (
             <img
@@ -198,7 +205,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               onLoad={() => setImgLoaded(true)}
               // Slow zoom on hover — the single cue that most separates a premium
               // product grid from a plain one. 700ms is deliberately unhurried.
-              className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.07] ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+              className={`w-full h-full object-cover object-top transition-all duration-700 ease-out group-hover:scale-[1.07] ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-gray-600">
@@ -310,23 +317,23 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
             {hasDiscount ? (
               <div className="flex items-baseline gap-2">
                 <span className={priceClass}>
-                  ${discountedPrice.toFixed(2)}
+                  {formatCurrency(discountedPrice, currency)}
                 </span>
                 <span className="text-sm font-medium text-gray-500 line-through dark:text-gray-400">
-                  ${product.price.toFixed(2)}
+                  {formatCurrency(product.price, currency)}
                 </span>
                 {/* The savings chip is a discount-retail device — suppressed in
                     editorial mode, where the struck original already tells the
                     story without shouting. */}
                 {!shellLess && (
                   <span className="ml-auto text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    Save ${(product.price - discountedPrice).toFixed(2)}
+                    Save {formatCurrency(product.price - discountedPrice, currency)}
                   </span>
                 )}
               </div>
             ) : (
               <span className={priceClass}>
-                ${product.price.toFixed(2)}
+                {formatCurrency(product.price, currency)}
               </span>
             )}
           </div>

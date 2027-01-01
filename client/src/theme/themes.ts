@@ -159,7 +159,17 @@ export function resolveStorefrontTheme(search: string, storedTheme: unknown, slu
     writePreviewTheme(slug, fromUrl);
     return fromUrl;
   }
-  return readPreviewTheme(slug) ?? resolveTheme(storedTheme);
+  const pinned = readPreviewTheme(slug);
+  if (pinned) return pinned;
+  // The published demo store wears the atelier design as its own look, so its
+  // URL needs no ?theme= to show it. Every other tenant keeps its saved theme.
+  if (isPublishedDemoStore(slug)) return 'atelier';
+  return resolveTheme(storedTheme);
+}
+
+/** The one storefront whose published URL carries its own design. */
+function isPublishedDemoStore(slug: string): boolean {
+  return slug === 'demo-store' && window.location.hostname === 'vendbase-demo.vercel.app';
 }
 
 export function getThemeMeta(id: StoreTheme): ThemeMeta {

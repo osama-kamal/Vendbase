@@ -116,6 +116,7 @@ type RowProduct = {
   price: number;
   discount: number;
   images?: string[];
+  cardImage?: string;
   averageRating?: number;
   reviewCount?: number;
 };
@@ -141,9 +142,9 @@ function ProductRow({
     <li>
       <Link to={to} className="group flex gap-3 items-center">
         <div className="w-14 h-14 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 shrink-0">
-          {product.images?.[0] ? (
+          {product.cardImage ?? product.images?.[0] ? (
             <img
-              src={product.images[0]}
+              src={product.cardImage ?? product.images?.[0]}
               alt=""
               loading="lazy"
               decoding="async"

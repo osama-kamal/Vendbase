@@ -21,10 +21,15 @@ import { Product, Review, PaginatedResponse } from '../../types';
 import StarRating from '../../components/StarRating';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
 import { useStoreTheme } from '../../theme/ThemeProvider';
+import { useTenant } from '../../hooks/useTenant';
+import { formatCurrency } from '../../utils/format';
 
 export default function StorefrontProductPage() {
   const { id } = useParams<{ id: string }>();
   const { slug, sfApi } = useStorefront();
+  // Prices are shown in the tenant's own currency (EGP here), never the
+  // formatter's USD fallback.
+  const { currency } = useTenant();
   const theme = useStoreTheme();
   const atelier = theme === 'atelier';
   // "Complete the look": the same catalogue endpoint the storefront already
@@ -169,12 +174,12 @@ export default function StorefrontProductPage() {
       <div className="grid md:grid-cols-2 gap-8 mb-12">
         {/* Images */}
         <div>
-          <div className="aspect-square bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden mb-3">
+          <div className="aspect-[2/3] bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden mb-3">
             {product.images[selectedImage] ? (
               <img
                 src={product.images[selectedImage]}
                 alt={product.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-400 text-6xl">📦</div>
@@ -184,8 +189,8 @@ export default function StorefrontProductPage() {
             <div className="flex gap-2 overflow-x-auto pb-1">
               {product.images.map((img, i) => (
                 <button key={i} onClick={() => setSelectedImage(i)}
-                  className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === selectedImage ? 'border-primary-500 scale-105' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  className={`w-14 aspect-[2/3] rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === selectedImage ? 'border-primary-500 scale-105' : 'border-transparent opacity-60 hover:opacity-100'}`}>
+                  <img src={img} alt="" className="w-full h-full object-cover object-top" />
                 </button>
               ))}
             </div>
@@ -217,12 +222,12 @@ export default function StorefrontProductPage() {
           <div className="mb-6">
             {hasDiscount ? (
               <div className="flex items-center gap-3">
-                <span className="text-3xl font-bold text-red-600 dark:text-red-400">${discountedPrice.toFixed(2)}</span>
-                <span className="text-xl text-gray-500 line-through">${product.price.toFixed(2)}</span>
+                <span className="text-3xl font-bold text-red-600 dark:text-red-400">{formatCurrency(discountedPrice, currency)}</span>
+                <span className="text-xl text-gray-500 line-through">{formatCurrency(product.price, currency)}</span>
                 <span className="bg-red-500 text-white px-2 py-1 rounded-md text-sm font-bold">-{product.discount}% OFF</span>
               </div>
             ) : (
-              <p className="text-3xl font-bold text-gray-900 dark:text-white">${product.price.toFixed(2)}</p>
+              <p className="text-3xl font-bold text-gray-900 dark:text-white">{formatCurrency(product.price, currency)}</p>
             )}
           </div>
 
@@ -362,15 +367,15 @@ export default function StorefrontProductPage() {
           <div className="grid grid-cols-1 gap-9 sm:grid-cols-3">
             {related.map(p => (
               <Link key={p._id} to={`/s/${slug}/products/${p._id}`} className="group block">
-                <div className="aspect-square overflow-hidden bg-[#eae5da]">
+                <div className="aspect-[2/3] overflow-hidden bg-[#eae5da]">
                   {p.images?.[0] && (
-                    <img src={p.images[0]} alt={p.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                    <img src={p.cardImage ?? p.images[0]} alt={p.name}
+                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
                   )}
                 </div>
                 <div className="mt-4 flex items-baseline justify-between gap-4">
                   <span className="text-[14px] text-stone-900">{p.name}</span>
-                  <span className="text-[12px] tracking-[0.12em] text-stone-600">${p.price.toFixed(2)}</span>
+                  <span className="text-[12px] tracking-[0.12em] text-stone-600">{formatCurrency(p.price, currency)}</span>
                 </div>
               </Link>
             ))}
