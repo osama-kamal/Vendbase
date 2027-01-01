@@ -50,8 +50,8 @@ const HERO_VIDEO = {
 const DRAGON_VIDEO = {
   desktop: '/demo/dragon-desktop.mp4',
   desktopPoster: '/demo/dragon-desktop-frame.jpg',
-  phone: '/demo/dragon-phone-hero.mp4',
-  phonePoster: '/demo/dragon-frame-vertical.jpg',
+  phone: '/demo/dragon-phone-v5.mp4',
+  phonePoster: '/demo/dragon-phone-frame-v5.jpg',
 };
 
 const SCROLL_TO_PRODUCTS = () => {
