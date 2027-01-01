@@ -18,12 +18,52 @@ import { onboardStore } from '../modules/onboarding/onboarding.service';
 import { Store } from '../modules/stores/store.model';
 import { Product } from '../modules/products/product.model';
 import { ShippingZone, ShippingRate } from '../modules/shipping/shipping.model';
-import { CATALOGUE, STORE_PUBLIC, SHIPPING_ZONES, SHIPPING_RATES } from './demo-catalogue';
-import { applyStorePublic, seedCatalogue, seedShipping } from '../modules/demo/sandbox-catalogue';
+import { STORE_PUBLIC, SHIPPING_ZONES, SHIPPING_RATES } from './demo-catalogue';
+import { CATALOGUE, CATEGORY_TREE } from './menswear-catalogue';
+import { applyStorePublic, seedShipping } from '../modules/demo/sandbox-catalogue';
+import { Category } from '../modules/categories/category.model';
 
 const SLUG = process.env.DEMO_STORE_SLUG ?? 'demo-store';
 
 // Stock is exactly as exported from the original store.
+/**
+ * Writes the menswear range into the store, replacing whatever products and
+ * categories it had. Replace, never add: the store ends up with exactly the
+ * products in the catalogue, no leftovers from an earlier seed and no doubles.
+ */
+async function seedMenswear(storeId: unknown): Promise<number> {
+  await Product.deleteMany({ storeId } as never);
+  await Category.deleteMany({ storeId } as never);
+  const ids: Record<string, unknown> = {};
+  for (const c of CATEGORY_TREE) {
+    const doc = await Category.create({
+      storeId,
+      name: c.name,
+      slug: c.slug,
+      parentId: c.parent ? ids[c.parent] : null,
+      level: c.parent ? 1 : 0,
+    } as never);
+    ids[c.slug] = (doc as any)._id;
+  }
+  for (const item of CATALOGUE) {
+    await Product.create({
+      storeId,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      discount: item.discount,
+      stock: item.stock,
+      categoryId: ids[item.category],
+      images: item.images,
+      cardImage: item.cardImage,
+      sizes: item.sizes,
+      averageRating: item.averageRating,
+      reviewCount: item.reviewCount,
+    } as never);
+  }
+  return CATALOGUE.length;
+}
+
 const MARKER = CATALOGUE[CATALOGUE.length - 1].name;
 
 async function main(): Promise<void> {
@@ -47,7 +87,7 @@ async function main(): Promise<void> {
     if (await Product.exists({ storeId: existing._id, name: MARKER } as never)) {
       console.log(`Store "${SLUG}" already has the catalogue, nothing to do.`);
     } else {
-      const n = await seedCatalogue(existing._id);
+      const n = await seedMenswear(existing._id);
       console.log(`Replaced placeholder products in "${SLUG}" with ${n} catalogue products.`);
     }
     await mongoose.disconnect();
@@ -63,7 +103,7 @@ async function main(): Promise<void> {
   } as never);
   const storeId = (result as { store: { _id: unknown } }).store._id;
   await applyStorePublic(storeId);
-  const n = await seedCatalogue(storeId);
+  const n = await seedMenswear(storeId);
   await seedShipping(storeId);
   // No zones exported means the original store has shipping NOT configured:
   // checkout then charges no shipping, exactly like the original. Nothing is invented.
