@@ -1,3 +1,4 @@
+// deploy-probe: build trigger check (harmless comment)
 export interface User {
   _id: string;
   email: string;
