@@ -70,13 +70,12 @@ const SUIT_VIDEO = {
 };
 
 /**
- * The taller suit band, behind ?hero=suit2: 1600×880, him on the LEFT 41.25%
- * (660px), the store and laptop on the right 58.75% (940px). The band is tall
- * enough for the whole movement — head to mid-thigh — so the copy sits in the
- * bottom left over his panel, below his face, and the suit adjustment stays
- * visible above it.
+ * The tall suit band, behind ?hero=suit2: 1600×960, his whole frame on the LEFT
+ * 33.75% (540px), the store and laptop on the right 66.25% (1060px). The band is
+ * pure picture — no text, no gradient, no overlay — and the copy sits below it
+ * on the bone ground.
  *
- * INTERIM: until the 1600×880 clip lands, this points at the 1600×610 band.
+ * INTERIM: until the 1600×960 clip lands, this points at the 1600×610 band.
  * Swap these two paths for the taller pair and nothing else changes.
  */
 const SUIT_TALL_VIDEO = {
@@ -99,7 +98,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
   const isSuit = heroParam === 'suit';
   const isSuit2 = heroParam === 'suit2';
 
-  /* ── The taller suit band, behind ?hero=suit2. ────────────────────────── */
+  /* ── The tall suit band, behind ?hero=suit2. ──────────────────────────── */
   if (isSuit2) {
     return (
       <section className="w-full" aria-label="Featured promotion">
@@ -138,12 +137,12 @@ export default function DemoHeroVideo({ base }: { base: string }) {
           </div>
         </div>
 
-        {/* Desktop: the taller band across the full width. His panel is the left
-            41.25%, so the copy is capped short of the centre edge and stays on
-            his side, bottom-anchored well below his face. */}
-        <div className="relative hidden lg:block">
+        {/* Desktop: pure picture. The band runs the full width at the clip's own
+            5:3 ratio — his whole frame on the left 33.75%, the store on the
+            right — with no text, no gradient and no overlay on it at all. */}
+        <div className="hidden lg:block">
           <video
-            className="block w-full aspect-[1600/880] min-h-[520px] max-h-[calc(100vh-4rem)] object-cover"
+            className="block w-full aspect-[1600/960] object-cover"
             src={SUIT_TALL_VIDEO.desktop}
             poster={SUIT_TALL_VIDEO.desktopPoster}
             autoPlay
@@ -154,35 +153,29 @@ export default function DemoHeroVideo({ base }: { base: string }) {
             disablePictureInPicture
             aria-label="The shop owner in a black suit"
           />
+        </div>
 
-          {/* One light wash along the bottom edge, where the words sit. */}
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0705]/80 via-[#0b0705]/20 to-transparent"
-            aria-hidden="true"
-          />
-
-          <div className="absolute inset-0 flex items-end">
-            <div className="w-full px-6 pb-10 xl:px-10 xl:pb-14">
-              <div className="max-w-[calc(41.25%-3rem)]">
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-10 bg-[#f6f3ee]/70" aria-hidden="true" />
-                  <span className="text-[12px] uppercase tracking-[0.26em] text-[#f6f3ee]/85">Just In</span>
-                </div>
-                <h2 className="mt-5 text-[2.5rem] leading-[1.05] tracking-[-0.02em] text-[#f6f3ee] xl:text-[3rem]">
-                  New arrivals, freshly stocked
-                </h2>
-                <p className="mt-5 text-[16px] leading-relaxed text-[#f6f3ee]/85 xl:text-[17px]">{SUPPORTING_LINE}</p>
-                <div className="mt-7">
-                  <Link
-                    to={`${base}?sort=newest`}
-                    className="inline-flex items-center gap-2 bg-[#f6f3ee] px-7 py-3.5 text-base font-semibold text-[#2b2118] transition-colors hover:bg-white"
-                    onClick={SCROLL_TO_PRODUCTS}
-                  >
-                    Shop new arrivals
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
+        {/* Copy, on the bone ground below the band, left aligned at the page's
+            own gutter. Ink on bone, same type as the split hero. */}
+        <div className="hidden px-4 py-8 sm:px-6 lg:block lg:px-8 lg:py-12">
+          <div className="max-w-xl lg:max-w-[40rem]">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-10 bg-[#2b2118]/60" aria-hidden="true" />
+              <span className="text-[12px] uppercase tracking-[0.26em] text-[#6e6759]">Just In</span>
+            </div>
+            <h2 className="mt-6 text-[4rem] leading-[1.02] tracking-[-0.02em] text-[#2b2118]">
+              New arrivals, freshly stocked
+            </h2>
+            <p className="mt-6 text-[16px] leading-relaxed text-[#6e6759]">{SUPPORTING_LINE}</p>
+            <div className="mt-10">
+              <Link
+                to={`${base}?sort=newest`}
+                className="inline-flex items-center gap-2 bg-[#2b2118] px-8 py-4 text-base font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21]"
+                onClick={SCROLL_TO_PRODUCTS}
+              >
+                Shop new arrivals
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>
