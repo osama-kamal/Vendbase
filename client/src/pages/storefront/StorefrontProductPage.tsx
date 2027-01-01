@@ -179,7 +179,7 @@ export default function StorefrontProductPage() {
               <img
                 src={product.images[selectedImage]}
                 alt={product.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-400 text-6xl">📦</div>
@@ -190,7 +190,7 @@ export default function StorefrontProductPage() {
               {product.images.map((img, i) => (
                 <button key={i} onClick={() => setSelectedImage(i)}
                   className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === selectedImage ? 'border-primary-500 scale-105' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={img} alt="" className="w-full h-full object-cover object-top" />
                 </button>
               ))}
             </div>
@@ -370,7 +370,7 @@ export default function StorefrontProductPage() {
                 <div className="aspect-square overflow-hidden bg-[#eae5da]">
                   {p.images?.[0] && (
                     <img src={p.images[0]} alt={p.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
                   )}
                 </div>
                 <div className="mt-4 flex items-baseline justify-between gap-4">
