@@ -59,8 +59,12 @@ const CATS: Array<{ id: string; name: string; slug: string; parentId: string | n
   { id: 'c-ties', name: 'Ties', slug: 'ties', parentId: 'c-accessories', level: 1 },
 ];
 
-const SUIT_SIZES = ['46R', '48R', '50R', '52R', '54R', '56R'];
-const ALPHA = ['S', 'M', 'L', 'XL', 'XXL'];
+// One size scheme across every garment: suits used to carry 46R-56R and shirts
+// S-XXL, which read as two different shops. Shoes and belts keep their own
+// numeric sizing.
+const GARMENT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const SUIT_SIZES = GARMENT_SIZES;
+const ALPHA = GARMENT_SIZES;
 const SHOE = ['40', '41', '42', '43', '44', '45'];
 const BELT = ['30', '32', '34', '36', '38', '40'];
 const ONE = ['One size'];
@@ -270,7 +274,7 @@ function previewBody(config: { method?: string; url?: string; params?: unknown; 
     const id = url.split('/')[2];
     return PRODUCTS.map(asProduct).find(p => p._id === id);
   }
-  if (method === 'get' && url === '/categories') return CATS;
+  if (method === 'get' && url === '/categories') return CATS.map(c => ({ _id: c.id, name: c.name, slug: c.slug, parentId: c.parentId, level: c.level }));
   if (method === 'get' && /^\/reviews\/products\/[^/]+$/.test(url)) {
     const id = url.split('/')[3];
     const p = PRODUCTS.find(x => x.id === id);
