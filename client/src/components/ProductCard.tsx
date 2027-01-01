@@ -10,6 +10,8 @@ import { addToComparison, removeFromComparison } from '../store/comparisonSlice'
 import { addNotification } from '../store/notificationSlice';
 import { useAppDispatch, useAppSelector } from '../hooks/useAppDispatch';
 import { useAddToCart } from '../hooks/useCart';
+import { useTenant } from '../hooks/useTenant';
+import { formatCurrency } from '../utils/format';
 import { promptSignInToAddToCart } from '../utils/signInPrompt';
 import toast from 'react-hot-toast';
 
@@ -62,6 +64,10 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
 
   // ── React Query optimistic cart mutation ───────────────────────────────────
   const addToCart = useAddToCart();
+
+  // The currency the price is shown in comes from the tenant on screen, not
+  // from the formatter's USD fallback: this store prices in EGP.
+  const { currency } = useTenant();
 
   const image = product.images?.[0] ?? null;
   const isOutOfStock = product.stock === 0;
@@ -310,23 +316,23 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
             {hasDiscount ? (
               <div className="flex items-baseline gap-2">
                 <span className={priceClass}>
-                  ${discountedPrice.toFixed(2)}
+                  {formatCurrency(discountedPrice, currency)}
                 </span>
                 <span className="text-sm font-medium text-gray-500 line-through dark:text-gray-400">
-                  ${product.price.toFixed(2)}
+                  {formatCurrency(product.price, currency)}
                 </span>
                 {/* The savings chip is a discount-retail device — suppressed in
                     editorial mode, where the struck original already tells the
                     story without shouting. */}
                 {!shellLess && (
                   <span className="ml-auto text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    Save ${(product.price - discountedPrice).toFixed(2)}
+                    Save {formatCurrency(product.price - discountedPrice, currency)}
                   </span>
                 )}
               </div>
             ) : (
               <span className={priceClass}>
-                ${product.price.toFixed(2)}
+                {formatCurrency(product.price, currency)}
               </span>
             )}
           </div>
