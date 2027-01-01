@@ -54,6 +54,23 @@ const DRAGON_VIDEO = {
   phonePoster: '/demo/dragon-phone-frame-v5.jpg',
 };
 
+/**
+ * The suit film, as a full-width band.
+ *
+ * Only one suit clip exists: hero-suit.mp4, 720×1280, vertical, and it does
+ * open on him moving. There is no wide suit cut in the repo or in what has been
+ * sent over, so the desktop band has to cover a vertical frame: at 2.34:1 it
+ * shows a horizontal slice of it and the picture is upscaled, which is why the
+ * band is anchored on his face. Swap `desktop` for a real 2560-wide cut when one
+ * exists and the band becomes sharp and crop-free.
+ */
+const SUIT_VIDEO = {
+  desktop: '/demo/hero-suit.mp4',
+  desktopPoster: '/demo/hero-suit-poster.jpg',
+  phone: '/demo/hero-suit.mp4',
+  phonePoster: '/demo/hero-suit-poster.jpg',
+};
+
 const SCROLL_TO_PRODUCTS = () => {
   setTimeout(() => {
     document.querySelector('[data-products-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -62,7 +79,98 @@ const SCROLL_TO_PRODUCTS = () => {
 
 export default function DemoHeroVideo({ base }: { base: string }) {
   const [searchParams] = useSearchParams();
-  const isDragon = searchParams.get('hero') === 'dragon';
+  const heroParam = searchParams.get('hero');
+  const isDragon = heroParam === 'dragon';
+  const isSuit = heroParam === 'suit';
+
+  /* ── The suit band, behind ?hero=suit. ────────────────────────────────── */
+  if (isSuit) {
+    return (
+      <section className="w-full" aria-label="Featured promotion">
+        {/* Phone: the clip at its own 9:16, copy on the bone ground below. */}
+        <div className="lg:hidden">
+          <video
+            className="block w-full aspect-[9/16] object-cover"
+            src={SUIT_VIDEO.phone}
+            poster={SUIT_VIDEO.phonePoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-label="The shop owner in a black suit"
+          />
+          <div className="px-4 py-8 sm:px-6">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-10 bg-[#2b2118]/60" aria-hidden="true" />
+              <span className="text-[11px] uppercase tracking-[0.26em] text-[#6e6759]">Just In</span>
+            </div>
+            <h2 className="mt-5 text-[1.75rem] leading-[1.08] tracking-[-0.02em] text-[#2b2118] sm:text-[2.25rem]">
+              New arrivals, freshly stocked
+            </h2>
+            <div className="mt-7">
+              <Link
+                to={`${base}?sort=newest`}
+                className="inline-flex items-center gap-2 bg-[#2b2118] px-6 py-3 text-sm font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21]"
+                onClick={SCROLL_TO_PRODUCTS}
+              >
+                Shop new arrivals
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop: the film across the full width, copy laid over it. */}
+        <div className="relative hidden lg:block">
+          <video
+            className="block w-full aspect-[2560/1096] min-h-[480px] max-h-[calc(100vh-4rem)] object-cover object-[50%_12%]"
+            src={SUIT_VIDEO.desktop}
+            poster={SUIT_VIDEO.desktopPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-label="The shop owner in a black suit"
+          />
+
+          {/* One light wash along the bottom edge, where the words sit. */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0705]/80 via-[#0b0705]/20 to-transparent"
+            aria-hidden="true"
+          />
+
+          <div className="absolute inset-0 flex items-end">
+            <div className="w-full px-6 pb-10 xl:px-10 xl:pb-12">
+              <div className="max-w-xl">
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-10 bg-[#f6f3ee]/70" aria-hidden="true" />
+                  <span className="text-[12px] uppercase tracking-[0.26em] text-[#f6f3ee]/85">Just In</span>
+                </div>
+                <h2 className="mt-5 text-[3rem] leading-[1.03] tracking-[-0.02em] text-[#f6f3ee] xl:text-[3.5rem]">
+                  New arrivals, freshly stocked
+                </h2>
+                <p className="mt-5 text-[17px] leading-relaxed text-[#f6f3ee]/85">{SUPPORTING_LINE}</p>
+                <div className="mt-8">
+                  <Link
+                    to={`${base}?sort=newest`}
+                    className="inline-flex items-center gap-2 bg-[#f6f3ee] px-8 py-4 text-base font-semibold text-[#2b2118] transition-colors hover:bg-white"
+                    onClick={SCROLL_TO_PRODUCTS}
+                  >
+                    Shop new arrivals
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   /* ── The dragon variant, behind ?hero=dragon. ─────────────────────────── */
   if (isDragon) {
