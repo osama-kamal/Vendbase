@@ -42,10 +42,14 @@ const HERO_VIDEO = {
   poster: '/demo/hero-suit-poster.jpg',
 };
 
-/** The dragon cut: a wide clip for desktop, a vertical one for phone. */
+/**
+ * The dragon cut: a wide clip for desktop, a vertical one for phone. Both are
+ * web encodes of the 2560×1096 and 1080×1920 masters — 1600 and 720 wide — so
+ * the hero streams in about a megabyte each instead of twenty.
+ */
 const DRAGON_VIDEO = {
-  desktop: '/demo/dragon-wide.mp4',
-  desktopPoster: '/demo/dragon-frame-wide.jpg',
+  desktop: '/demo/dragon-desktop.mp4',
+  desktopPoster: '/demo/dragon-desktop-frame.jpg',
   phone: '/demo/dragon-phone-hero.mp4',
   phonePoster: '/demo/dragon-frame-vertical.jpg',
 };
