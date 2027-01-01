@@ -9,6 +9,8 @@ export interface IProduct extends Document {
   stock: number;
   categoryId: Types.ObjectId;
   images: string[];
+  /** The product-only shot cards and grids use; images[0] stays the worn shot. */
+  cardImage?: string;
   sizes: string[]; // e.g. ['XS', 'S', 'M', 'L', 'XL', 'XXL']
   isDeleted: boolean;
   averageRating: number;
@@ -34,6 +36,7 @@ const productSchema = new Schema<IProduct>(
         message: 'Maximum 10 images per product',
       },
     },
+    cardImage: { type: String, default: '' },
     sizes: { type: [String], default: [] },
     isDeleted: { type: Boolean, default: false, index: true },
     averageRating: { type: Number, default: 0, min: 0, max: 5 },
