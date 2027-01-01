@@ -70,13 +70,14 @@ const SUIT_VIDEO = {
 };
 
 /**
- * The taller suit band, behind ?hero=suit2: 1600×880, him on the right, the
- * store and laptop on the left. The band is tall enough for the whole movement,
- * so the copy is confined to the left portion and never crosses his half.
+ * The taller suit band, behind ?hero=suit2: 1600×880, him on the LEFT 41.25%
+ * (660px), the store and laptop on the right 58.75% (940px). The band is tall
+ * enough for the whole movement — head to mid-thigh — so the copy sits in the
+ * bottom left over his panel, below his face, and the suit adjustment stays
+ * visible above it.
  *
- * INTERIM: until the 1600×880 clip lands, this points at the 1600×610 band, so
- * his half is still on the left and the copy looks like it sits over him. Swap
- * these two paths for the taller pair and nothing else changes.
+ * INTERIM: until the 1600×880 clip lands, this points at the 1600×610 band.
+ * Swap these two paths for the taller pair and nothing else changes.
  */
 const SUIT_TALL_VIDEO = {
   desktop: '/demo/suit-band.mp4',
@@ -137,9 +138,9 @@ export default function DemoHeroVideo({ base }: { base: string }) {
           </div>
         </div>
 
-        {/* Desktop: the taller band across the full width. His half is the right
-            41.25% of the frame, so the copy is capped short of that edge and
-            never reaches his face. */}
+        {/* Desktop: the taller band across the full width. His panel is the left
+            41.25%, so the copy is capped short of the centre edge and stays on
+            his side, bottom-anchored well below his face. */}
         <div className="relative hidden lg:block">
           <video
             className="block w-full aspect-[1600/880] min-h-[520px] max-h-[calc(100vh-4rem)] object-cover"
