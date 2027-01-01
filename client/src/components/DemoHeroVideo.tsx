@@ -69,6 +69,22 @@ const SUIT_VIDEO = {
   phonePoster: '/demo/hero-suit-poster.jpg',
 };
 
+/**
+ * The taller suit band, behind ?hero=suit2: 1600×880, him on the right, the
+ * store and laptop on the left. The band is tall enough for the whole movement,
+ * so the copy is confined to the left portion and never crosses his half.
+ *
+ * INTERIM: until the 1600×880 clip lands, this points at the 1600×610 band, so
+ * his half is still on the left and the copy looks like it sits over him. Swap
+ * these two paths for the taller pair and nothing else changes.
+ */
+const SUIT_TALL_VIDEO = {
+  desktop: '/demo/suit-band.mp4',
+  desktopPoster: '/demo/suit-band-frame.jpg',
+  phone: '/demo/hero-suit.mp4',
+  phonePoster: '/demo/hero-suit-poster.jpg',
+};
+
 const SCROLL_TO_PRODUCTS = () => {
   setTimeout(() => {
     document.querySelector('[data-products-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -80,6 +96,98 @@ export default function DemoHeroVideo({ base }: { base: string }) {
   const heroParam = searchParams.get('hero');
   const isDragon = heroParam === 'dragon';
   const isSuit = heroParam === 'suit';
+  const isSuit2 = heroParam === 'suit2';
+
+  /* ── The taller suit band, behind ?hero=suit2. ────────────────────────── */
+  if (isSuit2) {
+    return (
+      <section className="w-full" aria-label="Featured promotion">
+        {/* Phone: the clip at its own 9:16, copy on the bone ground below. */}
+        <div className="lg:hidden">
+          <video
+            className="block w-full aspect-[9/16] object-cover"
+            src={SUIT_TALL_VIDEO.phone}
+            poster={SUIT_TALL_VIDEO.phonePoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-label="The shop owner in a black suit"
+          />
+          <div className="px-4 py-8 sm:px-6">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-10 bg-[#2b2118]/60" aria-hidden="true" />
+              <span className="text-[11px] uppercase tracking-[0.26em] text-[#6e6759]">Just In</span>
+            </div>
+            <h2 className="mt-5 text-[1.75rem] leading-[1.08] tracking-[-0.02em] text-[#2b2118] sm:text-[2.25rem]">
+              New arrivals, freshly stocked
+            </h2>
+            <div className="mt-7">
+              <Link
+                to={`${base}?sort=newest`}
+                className="inline-flex items-center gap-2 bg-[#2b2118] px-6 py-3 text-sm font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21]"
+                onClick={SCROLL_TO_PRODUCTS}
+              >
+                Shop new arrivals
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop: the taller band across the full width. His half is the right
+            41.25% of the frame, so the copy is capped short of that edge and
+            never reaches his face. */}
+        <div className="relative hidden lg:block">
+          <video
+            className="block w-full aspect-[1600/880] min-h-[520px] max-h-[calc(100vh-4rem)] object-cover"
+            src={SUIT_TALL_VIDEO.desktop}
+            poster={SUIT_TALL_VIDEO.desktopPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-label="The shop owner in a black suit"
+          />
+
+          {/* One light wash along the bottom edge, where the words sit. */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0705]/80 via-[#0b0705]/20 to-transparent"
+            aria-hidden="true"
+          />
+
+          <div className="absolute inset-0 flex items-end">
+            <div className="w-full px-6 pb-10 xl:px-10 xl:pb-14">
+              <div className="max-w-[calc(41.25%-3rem)]">
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-10 bg-[#f6f3ee]/70" aria-hidden="true" />
+                  <span className="text-[12px] uppercase tracking-[0.26em] text-[#f6f3ee]/85">Just In</span>
+                </div>
+                <h2 className="mt-5 text-[2.5rem] leading-[1.05] tracking-[-0.02em] text-[#f6f3ee] xl:text-[3rem]">
+                  New arrivals, freshly stocked
+                </h2>
+                <p className="mt-5 text-[16px] leading-relaxed text-[#f6f3ee]/85 xl:text-[17px]">{SUPPORTING_LINE}</p>
+                <div className="mt-7">
+                  <Link
+                    to={`${base}?sort=newest`}
+                    className="inline-flex items-center gap-2 bg-[#f6f3ee] px-7 py-3.5 text-base font-semibold text-[#2b2118] transition-colors hover:bg-white"
+                    onClick={SCROLL_TO_PRODUCTS}
+                  >
+                    Shop new arrivals
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   /* ── The suit band, behind ?hero=suit. ────────────────────────────────── */
   if (isSuit) {
