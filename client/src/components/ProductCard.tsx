@@ -204,7 +204,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
               onLoad={() => setImgLoaded(true)}
               // Slow zoom on hover — the single cue that most separates a premium
               // product grid from a plain one. 700ms is deliberately unhurried.
-              className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.07] ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+              className={`w-full h-full object-cover object-top transition-all duration-700 ease-out group-hover:scale-[1.07] ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-gray-300 dark:text-gray-600">
