@@ -132,10 +132,10 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
  * need a facet aggregation the products endpoint does not expose yet.
  */
 const PRICE_BANDS: Array<{ label: string; min: string; max: string }> = [
-  { label: 'Under 100', min: '', max: '100' },
-  { label: '100 – 500', min: '100', max: '500' },
-  { label: '500 – 1000', min: '500', max: '1000' },
-  { label: '1000 +', min: '1000', max: '' },
+  { label: 'Under 2,000', min: '', max: '2000' },
+  { label: '2,000 – 5,000', min: '2000', max: '5000' },
+  { label: '5,000 – 10,000', min: '5000', max: '10000' },
+  { label: '10,000 +', min: '10000', max: '' },
 ];
 
 /**
