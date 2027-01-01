@@ -191,7 +191,7 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
         {/* Portrait 3:4 in editorial mode. A square crop is the e-commerce
             default; fashion and lifestyle photography is shot portrait, and the
             taller frame is most of why a luxury grid looks considered. */}
-        <div className={`relative overflow-hidden bg-ivory-100 dark:bg-stone-900 ${editorial ? 'aspect-[3/4]' : atelier ? 'aspect-square' : 'aspect-square bg-gray-100 dark:bg-gray-800'}`}>
+        <div className={`relative overflow-hidden bg-ivory-100 dark:bg-stone-900 ${editorial ? 'aspect-[3/4]' : atelier ? 'aspect-[2/3]' : 'aspect-square bg-gray-100 dark:bg-gray-800'}`}>
           {!imgLoaded && <div className="absolute inset-0 shimmer" />}
           {image ? (
             <img
