@@ -6,7 +6,8 @@
  * Nothing in this file may import an API client, a store slice or a router.
  *
  * The identifier list is mirrored from `STORE_THEMES` in the backend's
- * store.model.ts. Both sides validate against their own copy; the integration
+ * store.model.ts, and the published demo store defaults to `atelier` — see
+ * isPublishedDemoStore below. Both sides validate against their own copy; the integration
  * test `store-theme.integration.test.ts` pins the server's list.
  */
 
