@@ -20,6 +20,12 @@ import { ArrowRight } from 'lucide-react';
  * other tenant untouched.
  */
 
+/**
+ * One swappable string: the supporting line under the headline. Kept separate
+ * so the wording can change without touching the markup.
+ */
+const SUPPORTING_LINE = 'Suits, shirts and outerwear, made to last.';
+
 const HERO_VIDEO = {
   src: '/demo/hero-suit.mp4',
   poster: '/demo/hero-suit-poster.jpg',
@@ -48,20 +54,26 @@ export default function DemoHeroVideo({ base }: { base: string }) {
         {/* Copy. Same words, same order, same link as the carousel slide it
             replaces, on the bone ground instead of over photography. */}
         <div className="order-2 flex flex-1 items-center px-4 py-8 sm:px-6 lg:order-1 lg:px-8 lg:py-12">
-          <div className="max-w-xl">
+          <div className="max-w-xl lg:max-w-2xl">
             <div className="flex items-center gap-3">
               <span className="h-px w-10 bg-[#2b2118]/60" aria-hidden="true" />
-              <span className="text-[11px] uppercase tracking-[0.26em] text-[#6e6759]">Just In</span>
+              <span className="text-[11px] uppercase tracking-[0.26em] text-[#6e6759] lg:text-[12px]">Just In</span>
             </div>
 
-            <h2 className="mt-5 text-[1.75rem] leading-[1.08] tracking-[-0.02em] text-[#2b2118] sm:text-[2.25rem] lg:text-[2.75rem]">
+            <h2 className="mt-5 text-[1.75rem] leading-[1.08] tracking-[-0.02em] text-[#2b2118] sm:text-[2.25rem] lg:mt-6 lg:text-[3.5rem] lg:leading-[1.04]">
               New arrivals, freshly stocked
             </h2>
 
-            <div className="mt-8">
+            {/* Supporting line. Smaller than the headline, lighter than the
+                button, in the theme's muted ink. */}
+            <p className="mt-6 hidden text-[15px] leading-relaxed text-[#6e6759] lg:block">
+              {SUPPORTING_LINE}
+            </p>
+
+            <div className="mt-8 lg:mt-10">
               <Link
                 to={`${base}?sort=newest`}
-                className="inline-flex items-center gap-2 bg-[#2b2118] px-6 py-3 text-sm font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21]"
+                className="inline-flex items-center gap-2 bg-[#2b2118] px-6 py-3 text-sm font-semibold text-[#f6f3ee] transition-colors hover:bg-[#3a2d21] lg:px-8 lg:py-4 lg:text-base"
                 onClick={() => {
                   setTimeout(() => {
                     document.querySelector('[data-products-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
