@@ -57,16 +57,14 @@ const DRAGON_VIDEO = {
 /**
  * The suit film, as a full-width band.
  *
- * Only one suit clip exists: hero-suit.mp4, 720×1280, vertical, and it does
- * open on him moving. There is no wide suit cut in the repo or in what has been
- * sent over, so the desktop band has to cover a vertical frame: at 2.34:1 it
- * shows a horizontal slice of it and the picture is upscaled, which is why the
- * band is anchored on his face. Swap `desktop` for a real 2560-wide cut when one
- * exists and the band becomes sharp and crop-free.
+ * The desktop band is the wide cut: 1600×610, him filling the left half, the
+ * laptop and the room on the right, one grade across both. The band takes the
+ * clip's own ratio so nothing is cropped — at 1440 it is 1425×543, at 1600 it is
+ * exactly the file's 1600×610. The phone keeps the vertical suit clip at 9:16.
  */
 const SUIT_VIDEO = {
-  desktop: '/demo/hero-suit.mp4',
-  desktopPoster: '/demo/hero-suit-poster.jpg',
+  desktop: '/demo/suit-band.mp4',
+  desktopPoster: '/demo/suit-band-frame.jpg',
   phone: '/demo/hero-suit.mp4',
   phonePoster: '/demo/hero-suit-poster.jpg',
 };
@@ -125,7 +123,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
         {/* Desktop: the film across the full width, copy laid over it. */}
         <div className="relative hidden lg:block">
           <video
-            className="block w-full aspect-[2560/1096] min-h-[480px] max-h-[calc(100vh-4rem)] object-cover object-[50%_12%]"
+            className="block w-full aspect-[1600/610] min-h-[420px] max-h-[calc(100vh-4rem)] object-cover"
             src={SUIT_VIDEO.desktop}
             poster={SUIT_VIDEO.desktopPoster}
             autoPlay
