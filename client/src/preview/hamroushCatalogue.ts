@@ -19,10 +19,15 @@ import axios, { AxiosInstance } from 'axios';
 
 export const PREVIEW_SLUG = 'demo-store';
 
-/** Branch previews only. Production (vendbase-demo) never matches. */
+/**
+ * Where the menswear catalogue answers instead of the database.
+ *
+ * Branch previews, and now the published demo store itself: the demo's live URL
+ * ships this range, and answering from here keeps MongoDB untouched.
+ */
 function previewHostname(): boolean {
   const h = window.location.hostname;
-  return h.includes('-git-atelier-theme-');
+  return h.includes('-git-atelier-theme-') || h === 'vendbase-demo.vercel.app';
 }
 
 type Seed = {
