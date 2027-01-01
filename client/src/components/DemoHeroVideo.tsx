@@ -79,8 +79,8 @@ const SUIT_VIDEO = {
  * Swap these two paths for the taller pair and nothing else changes.
  */
 const SUIT_TALL_VIDEO = {
-  desktop: '/demo/suit-band.mp4',
-  desktopPoster: '/demo/suit-band-frame.jpg',
+  desktop: '/demo/suit-band-960.mp4',
+  desktopPoster: '/demo/suit-band-960.jpg',
   phone: '/demo/hero-suit.mp4',
   phonePoster: '/demo/hero-suit-poster.jpg',
 };
