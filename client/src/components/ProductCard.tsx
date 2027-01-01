@@ -69,7 +69,8 @@ export default function ProductCard({ product, index = 0, detailPath, loginRedir
   // from the formatter's USD fallback: this store prices in EGP.
   const { currency } = useTenant();
 
-  const image = product.images?.[0] ?? null;
+  // The card leads with the product-only shot; the gallery keeps his worn shot.
+  const image = product.cardImage ?? product.images?.[0] ?? null;
   const isOutOfStock = product.stock === 0;
   const isLowStock = product.stock > 0 && product.stock <= 3;
   const hasDiscount = product.discount > 0;
