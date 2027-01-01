@@ -25,11 +25,11 @@ const HERO_VIDEO = {
 export default function DemoHeroVideo({ base }: { base: string }) {
   return (
     <section className="w-full" aria-label="Featured promotion">
-      <div className="storefront-shell grid grid-cols-1 items-center gap-8 py-8 sm:py-10 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-12">
+      <div className="storefront-shell grid grid-cols-1 items-center gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10 lg:py-10">
         {/* Copy. Same words, same order, same button as the carousel slide it
             replaces; the type treatment is the one it had over photography, on
             the bone ground instead, so the ink is the theme's. */}
-        <div className="order-2 max-w-xl lg:order-1">
+        <div className="order-2 mx-auto w-full max-w-xl lg:order-1">
           <div className="flex items-center gap-3">
             <span className="h-px w-10 bg-[#2b2118]/60" aria-hidden="true" />
             <span className="text-[11px] uppercase tracking-[0.26em] text-[#6e6759]">Just In</span>
@@ -61,7 +61,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
             source crops nothing. */}
         <div className="order-1 flex justify-center lg:order-2 lg:justify-end">
           <video
-            className={`h-[min(58vh,420px)] w-auto max-w-full ${HERO_VIDEO.ratio} bg-[#e1dacc] object-cover lg:h-[min(70vh,560px)]`}
+            className={`h-[min(58vh,420px)] w-auto max-w-full ${HERO_VIDEO.ratio} bg-[#e1dacc] object-cover lg:h-[min(86vh,780px)]`}
             src={HERO_VIDEO.src}
             poster={HERO_VIDEO.poster}
             autoPlay
