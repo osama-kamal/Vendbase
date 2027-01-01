@@ -35,7 +35,7 @@ export default function ComparisonBar() {
                   >
                     <div className="w-16 h-16 rounded-lg overflow-hidden border-2 border-primary-500">
                       <img
-                        src={product.images[0]}
+                        src={product.cardImage ?? product.images[0]}
                         alt={product.name}
                         className="w-full h-full object-cover"
                       />
