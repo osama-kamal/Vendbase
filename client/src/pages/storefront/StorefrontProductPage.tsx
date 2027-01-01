@@ -174,7 +174,7 @@ export default function StorefrontProductPage() {
       <div className="grid md:grid-cols-2 gap-8 mb-12">
         {/* Images */}
         <div>
-          <div className="aspect-square bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden mb-3">
+          <div className="aspect-[2/3] bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden mb-3">
             {product.images[selectedImage] ? (
               <img
                 src={product.images[selectedImage]}
@@ -189,7 +189,7 @@ export default function StorefrontProductPage() {
             <div className="flex gap-2 overflow-x-auto pb-1">
               {product.images.map((img, i) => (
                 <button key={i} onClick={() => setSelectedImage(i)}
-                  className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === selectedImage ? 'border-primary-500 scale-105' : 'border-transparent opacity-60 hover:opacity-100'}`}>
+                  className={`w-14 aspect-[2/3] rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === selectedImage ? 'border-primary-500 scale-105' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                   <img src={img} alt="" className="w-full h-full object-cover object-top" />
                 </button>
               ))}
@@ -367,7 +367,7 @@ export default function StorefrontProductPage() {
           <div className="grid grid-cols-1 gap-9 sm:grid-cols-3">
             {related.map(p => (
               <Link key={p._id} to={`/s/${slug}/products/${p._id}`} className="group block">
-                <div className="aspect-square overflow-hidden bg-[#eae5da]">
+                <div className="aspect-[2/3] overflow-hidden bg-[#eae5da]">
                   {p.images?.[0] && (
                     <img src={p.images[0]} alt={p.name}
                       className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
