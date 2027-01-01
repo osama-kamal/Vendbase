@@ -76,7 +76,7 @@ export default function DemoHeroVideo({ base }: { base: string }) {
       {/* ── Desktop: the clip across the full width, copy laid over it. ─────── */}
       <div className="relative hidden lg:block">
         <video
-          className="block h-screen min-h-[560px] w-full object-cover object-[50%_6%]"
+          className="block h-[calc(100vh-4rem)] min-h-[560px] w-full object-cover object-[50%_9%]"
           src={HERO_VIDEO.src}
           poster={HERO_VIDEO.poster}
           autoPlay
@@ -92,6 +92,12 @@ export default function DemoHeroVideo({ base }: { base: string }) {
             of the frame, so the copy holds without hiding the clip. */}
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14100c]/85 via-[#14100c]/30 to-transparent"
+          aria-hidden="true"
+        />
+        {/* A second wash from the left edge, where the copy sits, so the words
+            hold over the lighter part of the frame. */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14100c]/70 via-[#14100c]/20 to-transparent"
           aria-hidden="true"
         />
 
