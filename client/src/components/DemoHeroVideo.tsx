@@ -96,7 +96,9 @@ export default function DemoHeroVideo({ base }: { base: string }) {
   const heroParam = searchParams.get('hero');
   const isDragon = heroParam === 'dragon';
   const isSuit = heroParam === 'suit';
-  const isSuit2 = heroParam === 'suit2';
+  // The tall suit band is the published hero: no parameter needed. The earlier
+  // looks stay reachable behind ?hero=suit, ?hero=dragon and ?hero=split.
+  const isSuit2 = heroParam === 'suit2' || heroParam === null || heroParam === '';
 
   /* ── The tall suit band, behind ?hero=suit2. ──────────────────────────── */
   if (isSuit2) {
