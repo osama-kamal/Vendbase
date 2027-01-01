@@ -1,16 +1,14 @@
 /**
- * PREVIEW CATALOGUE — Hamroush Store, the menswear range.
+ * THE MENSWEAR CATALOGUE — Hamroush Store.
  *
- * This file exists for ONE reason: to show the storefront with the new
- * menswear catalogue before any of it goes near the database. The live demo
- * store's products live in MongoDB, and this preview is not allowed to touch
- * them, so for the branch preview the storefront's catalogue endpoints are
- * answered from this file instead of the API.
+ * This file answers the storefront's catalogue endpoints for the demo store, on
+ * its published URL and on branch previews, instead of reading MongoDB. The
+ * range was chosen and approved before it went near the database, and serving
+ * it from here is what keeps the live demo's data untouched.
  *
- * It is switched on only on a branch preview hostname (see previewHostname
- * below), never on the production domain, and never on the database-backed
- * store. When the range is loaded into the database for real, delete this file
- * and the one import of it in main.tsx.
+ * Where it answers is decided by previewHostname() below. When the range is
+ * loaded into the database for real, delete this file and the one import of it
+ * in main.tsx.
  *
  * Prices: the four shirts and the four suits are the audited ones. Everything
  * else is a placeholder to be confirmed (see the note on each entry).
