@@ -28,7 +28,7 @@ const STATUS_ORDER: Record<OrderStatus, number> = {
   cancelled:  -1,
 };
 
-function OrderTimeline({ status }: { status: OrderStatus }) {
+function OrderTimeline({ status, paymentMethod }: { status: OrderStatus; paymentMethod?: string }) {
   const currentIndex = STATUS_ORDER[status];
   const isCancelled = status === 'cancelled';
 
@@ -120,7 +120,9 @@ function OrderTimeline({ status }: { status: OrderStatus }) {
                   </p>
                   {(isDone || isCurrent) && (
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 max-w-xs">
-                      {step.description}
+                      {step.status === 'pending' && paymentMethod === 'cod'
+                        ? 'Your order has been received. Payment will be collected on delivery.'
+                        : step.description}
                     </p>
                   )}
                 </div>
@@ -226,7 +228,7 @@ export default function OrderDetailPage() {
       </motion.div>
 
       {/* Tracking timeline */}
-      <OrderTimeline status={order.status} />
+      <OrderTimeline status={order.status} paymentMethod={order.paymentMethod} />
 
       {/* Items */}
       <div className="card p-5 mb-4">
