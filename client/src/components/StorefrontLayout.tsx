@@ -16,13 +16,14 @@ import { useEffect, useState } from 'react';
 import { Outlet, Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { AlertTriangle, Mail, Moon, Phone, ShoppingCart, Store as StoreIcon, Sun } from 'lucide-react';
+import { logoutThunk } from '../store/authSlice';
 import { Store } from '../types';
 import { StorefrontProvider } from '../contexts/StorefrontContext';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { resolveStorefrontTheme } from '../theme/themes';
 import ComparisonBar from './ComparisonBar';
 import { useDarkMode } from '../hooks/useDarkMode';
-import { useAppSelector } from '../hooks/useAppDispatch';
+import { useAppDispatch, useAppSelector } from '../hooks/useAppDispatch';
 import { useCart } from '../hooks/useCart';
 
 /**
@@ -92,7 +93,25 @@ function CartLink({ to, className }: { to: string; className: string }) {
 function StorefrontNavbar({ store, slug }: { store: Store; slug: string }) {
   const { dark, toggle } = useDarkMode();
   const isAuthenticated = useAppSelector(s => s.auth.isAuthenticated);
+  const userEmail = useAppSelector(s => s.auth.user?.email ?? '');
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const [accountOpen, setAccountOpen] = useState(false);
   const base = `/s/${slug}`;
+
+  /**
+   * Sign-out for a shopper.
+   *
+   * There was no way out of a customer session anywhere on a storefront: the
+   * header offered Shop, Cart and Orders once signed in and nothing else, so a
+   * phone had no sign-out at all. This goes through logoutThunk rather than the
+   * bare reducer so the server session is revoked too, not just the browser's.
+   */
+  const handleSignOut = async () => {
+    setAccountOpen(false);
+    await dispatch(logoutThunk());
+    navigate(base);
+  };
 
   const navLink =
     'text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors ' +
@@ -135,7 +154,64 @@ function StorefrontNavbar({ store, slug }: { store: Store; slug: string }) {
             {isAuthenticated ? (
               <>
                 <CartLink to={`${base}/cart`} className={`${navLink} px-3 py-2`} />
-                <Link to={`${base}/orders`} className={`${navLink} px-3 py-2`}>Orders</Link>
+                {/* Orders lives in the account menu on phones: the header has no
+                    room for it beside the account button at 390px. */}
+                <Link to={`${base}/orders`} className={`${navLink} px-3 py-2 hidden sm:inline`}>Orders</Link>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen(o => !o)}
+                    aria-label="Account menu"
+                    aria-haspopup="menu"
+                    aria-expanded={accountOpen}
+                    className="ml-1 w-9 h-9 grid place-items-center rounded-full bg-gray-900 text-white
+                               text-[11px] font-semibold tracking-wide hover:opacity-80 transition-opacity
+                               dark:bg-white dark:text-gray-900"
+                  >
+                    {(userEmail || '?').slice(0, 2).toUpperCase()}
+                  </button>
+
+                  {accountOpen && (
+                    <>
+                      <button
+                        type="button"
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        onClick={() => setAccountOpen(false)}
+                        className="fixed inset-0 z-40 cursor-default"
+                      />
+                      <div
+                        role="menu"
+                        className="absolute right-0 top-full mt-2 z-50 w-60 overflow-hidden rounded-xl border
+                                   border-gray-200 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-900"
+                      >
+                        <div className="border-b border-gray-100 px-3 py-2 dark:border-gray-800">
+                          <p className="text-[11px] uppercase tracking-wide text-gray-400">Signed in as</p>
+                          <p className="truncate text-sm text-gray-800 dark:text-gray-200">{userEmail || 'Customer'}</p>
+                        </div>
+                        <Link
+                          to={`${base}/orders`}
+                          role="menuitem"
+                          onClick={() => setAccountOpen(false)}
+                          className="block px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50
+                                     dark:text-gray-200 dark:hover:bg-gray-800"
+                        >
+                          My orders
+                        </Link>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={handleSignOut}
+                          className="w-full px-3 py-2.5 text-left text-sm font-medium text-red-600
+                                     hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
+                        >
+                          Sign out
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
               </>
             ) : (
               <>
