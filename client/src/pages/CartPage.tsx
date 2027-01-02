@@ -116,7 +116,7 @@ export default function CartPage() {
                   {item.selectedSize && (
                     <p className="text-xs text-primary-600 dark:text-primary-400 font-medium">Size: {item.selectedSize}</p>
                   )}
-                  <p className="text-sm text-gray-500">${item.currentPrice.toFixed(2)} each</p>
+                  <p className="text-sm text-gray-500">{formatCurrency(item.currentPrice, currency)} each</p>
                 </div>
 
                 {/* Quantity controls — 44px min touch targets per HIG */}
@@ -145,7 +145,7 @@ export default function CartPage() {
                 </div>
 
                 <p className="font-semibold text-gray-900 dark:text-white w-20 text-right">
-                  ${item.lineTotal.toFixed(2)}
+                  {formatCurrency(item.lineTotal, currency)}
                 </p>
 
                 <button
