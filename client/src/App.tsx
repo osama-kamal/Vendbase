@@ -107,9 +107,23 @@ function PlatformAdminRoute({ children }: { children: React.ReactNode }) {
  * Costs one round-trip before first paint. That is the honest price of not
  * knowing which shop this is until we ask.
  */
+const AUTH_ROUTES = new Set(['/login', '/register', '/forgot-password', '/reset-password']);
+
 function SiteGate({ children }: { children: React.ReactNode }) {
   const { mode } = useSite();
-  if (mode === 'loading') return <PageLoader />;
+
+  // Sign-in, sign-up and password reset never depend on which host resolved.
+  // They read the store from `?redirect`. Gating them on the host lookup made
+  // the screen wait for that round trip and only THEN start downloading its own
+  // bundle, so login arrived one full network hop later than it had to.
+  //
+  // The path is read from window.location, not useLocation: this gate sits
+  // above the route tree and only needs the value on the first paint, before
+  // any client-side navigation can move it.
+  const path = typeof window === 'undefined' ? '' : window.location.pathname;
+  const isAuthRoute = AUTH_ROUTES.has(path.replace(/\/+$/, '') || '/');
+
+  if (mode === 'loading' && !isAuthRoute) return <PageLoader />;
   return <>{children}</>;
 }
 
