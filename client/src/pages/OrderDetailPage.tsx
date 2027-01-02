@@ -120,7 +120,9 @@ function OrderTimeline({ status }: { status: OrderStatus }) {
                   </p>
                   {(isDone || isCurrent) && (
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 max-w-xs">
-                      {step.description}
+                      {step.status === 'pending' && order?.paymentMethod === 'cod'
+                        ? 'Your order has been received. Payment will be collected on delivery.'
+                        : step.description}
                     </p>
                   )}
                 </div>
@@ -202,7 +204,9 @@ export default function OrderDetailPage() {
           className="mb-6 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Payment successful! Your order is being processed.
+          {order?.paymentMethod === 'cod'
+            ? 'Order placed. Payment will be collected on delivery.'
+            : 'Payment successful! Your order is being processed.'}
         </motion.div>
       )}
 
