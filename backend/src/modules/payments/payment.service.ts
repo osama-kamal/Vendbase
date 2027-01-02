@@ -321,17 +321,27 @@ async function handlePaymentSucceeded(event: Stripe.Event): Promise<void> {
     return;
   }
 
-  // Send payment receipt email (fire-and-forget)
+  // Send payment receipt email, AWAITED.
+  //
+  // This used to be fire-and-forget. A serverless invocation is frozen as soon
+  // as the response returns, so an unawaited promise dies with the request and
+  // the receipt is never delivered. This is the same fault that silently killed
+  // the order-confirmation email. A mail failure must never fail the webhook (that
+  // would make Stripe retry the whole event), so it is caught and logged.
   const storeId = order.storeId.toString();
   const customer = await User.findById(customerId).lean();
   if (customer?.email) {
-    emailService.sendPaymentReceiptEmail(storeId, customer.email, {
-      orderId,
-      amount: intent.amount,
-      currency: intent.currency,
-      paymentIntentId: intent.id,
-      paidAt: new Date(),
-    });
+    try {
+      await emailService.sendPaymentReceiptEmail(storeId, customer.email, {
+        orderId,
+        amount: intent.amount,
+        currency: intent.currency,
+        paymentIntentId: intent.id,
+        paidAt: new Date(),
+      });
+    } catch (err) {
+      logger.error('Payment receipt email failed', { orderId, error: err });
+    }
   }
 
   logger.info('Payment succeeded — order updated to processing', {
