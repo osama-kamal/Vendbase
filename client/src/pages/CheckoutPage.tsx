@@ -519,6 +519,18 @@ function CheckoutForm() {
       setStep(1);
     } catch (err: any) {
       const msg: string = err?.response?.data?.message ?? '';
+      const code: string = err?.response?.data?.code ?? '';
+
+      // The public demo caps test orders per account per day. Say so plainly and
+      // point at the method that still works, rather than leaving the customer
+      // on the address step with a button that appears to do nothing.
+      if (code === 'DEMO_LIMIT') {
+        toast.error(
+          'This demo store allows 5 test orders per account per day. Use Cash on Delivery to keep testing.',
+          { duration: 7000 }
+        );
+        return;
+      }
       if (msg.includes('different store')) {
         toast.error('Your cart has items from another store. Clearing cart…', { duration: 4000 });
         try {
