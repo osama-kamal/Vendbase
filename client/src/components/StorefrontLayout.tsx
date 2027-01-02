@@ -16,7 +16,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { AlertTriangle, Mail, Moon, Phone, ShoppingCart, Store as StoreIcon, Sun } from 'lucide-react';
-import { logoutThunk } from '../store/authSlice';
+import { logout, logoutThunk } from '../store/authSlice';
 import { Store } from '../types';
 import { StorefrontProvider } from '../contexts/StorefrontContext';
 import { ThemeProvider } from '../theme/ThemeProvider';
@@ -107,10 +107,14 @@ function StorefrontNavbar({ store, slug }: { store: Store; slug: string }) {
    * phone had no sign-out at all. This goes through logoutThunk rather than the
    * bare reducer so the server session is revoked too, not just the browser's.
    */
-  const handleSignOut = async () => {
+  const handleSignOut = () => {
     setAccountOpen(false);
-    await dispatch(logoutThunk());
+    // Clear the browser's session first so the header changes on the tap, then
+    // revoke the server session in the background. Awaiting the server call
+    // first left the button looking dead for several seconds on a phone.
+    dispatch(logout());
     navigate(base);
+    void dispatch(logoutThunk());
   };
 
   const navLink =
