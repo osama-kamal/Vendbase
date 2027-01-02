@@ -466,10 +466,9 @@ export default function StorefrontLayout() {
 }
 
 /**
- * One-click admin demo: mints a private sandbox store (a full copy of this
- * demo store's catalogue) and drops the visitor into its dashboard, logged in
- * as the sandbox admin. Anything they change lives only in their sandbox,
- * which expires after 24 hours; this demo store stays untouched for everyone.
+ * One-click admin demo: signs into THIS demo store's own dashboard, with no
+ * credentials to type. It used to mint a private sandbox copy, which meant the
+ * panel showed a snapshot catalogue and none of the orders placed here.
  */
 function DemoSandboxButton() {
   const [busy, setBusy] = useState(false);
@@ -479,7 +478,7 @@ function DemoSandboxButton() {
     setBusy(true);
     setError(null);
     try {
-      const res = await axios.post('/api/v1/demo/sandbox', null, { withCredentials: true });
+      const res = await axios.post('/api/v1/demo/admin-session', null, { withCredentials: true });
       const { user, accessToken, store } = res.data.data;
       // Mirror the normal login flow (authSlice + LoginPage), then hard-navigate
       // so the app reboots into the admin session cleanly. The storefront slug
@@ -505,9 +504,9 @@ function DemoSandboxButton() {
         disabled={busy}
         className="ml-2 rounded-md bg-gray-900 px-3 py-1 text-xs font-semibold text-white hover:bg-gray-700 disabled:opacity-60 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
       >
-        {busy ? 'Preparing your sandbox…' : 'Try the admin dashboard'}
+        {busy ? 'Opening the dashboard…' : 'Try the admin dashboard'}
       </button>
-      <span className="text-xs text-gray-500 dark:text-gray-400">your own private copy, deleted after 24 hours</span>
+      <span className="text-xs text-gray-500 dark:text-gray-400">this store's own dashboard, no sign-in needed</span>
       {error && <span className="text-xs text-red-600 dark:text-red-400">{error}</span>}
     </span>
   );
