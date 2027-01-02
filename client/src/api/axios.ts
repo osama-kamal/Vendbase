@@ -200,8 +200,14 @@ export function attachAuthRefresh(instance: AxiosInstance) {
 
       // Show toast for all errors except 401s that are being retried via refresh.
       // Auth endpoint 401s (wrong password, etc.) should always show the error message.
+      //
+      // The demo order cap is the one error the caller words itself: the checkout
+      // tells the shopper the cap is reached and to use Cash on Delivery. Toasting
+      // it here as well put two red boxes on screen for one event, so stand down
+      // and let that single message be the one they read.
       const willRetry = status === 401 && !original._retry && !isAuthEndpoint;
-      if (!willRetry) {
+      const errorCode = error?.response?.data?.code;
+      if (!willRetry && errorCode !== 'DEMO_LIMIT') {
         toast.error(message);
       }
 
