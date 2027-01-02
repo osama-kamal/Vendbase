@@ -15,6 +15,7 @@ import { createPaymentsApi } from '../api/payments';
 import { createShippingQuoteApi } from '../api/shipping';
 import { useAppSelector, useAppDispatch } from '../hooks/useAppDispatch';
 import { useTenant } from '../hooks/useTenant';
+import { useCart } from '../hooks/useCart';
 import { validateCouponThunk, removeCoupon } from '../store/couponSlice';
 import { resolveCheckoutMode } from '../utils/checkoutMode';
 import { isTrustedPaymobOrigin } from '../utils/paymobOrigin';
@@ -322,7 +323,14 @@ function TotalsBreakdown({ totals, currency }: { totals: OrderTotals; currency: 
 function CheckoutForm() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const cart = useAppSelector(s => s.cart.cart);
+  // The cart is fetched, not just read from Redux. Redux is only populated once
+  // something has called useCart() in this page load, so a shopper who opened
+  // checkout directly, reloaded it, or arrived from another tab had an empty
+  // Redux cart and was bounced back to the cart page with "Cart is empty"
+  // while the server held their items.
+  const reduxCart = useAppSelector(s => s.cart.cart);
+  const { data: fetchedCart, isLoading: cartLoading } = useCart();
+  const cart = fetchedCart ?? reduxCart;
 
   // This component renders on the main site AND inside /s/:slug, so every
   // tenant-dependent value comes from `useTenant()` rather than from Redux or
@@ -538,9 +546,13 @@ function CheckoutForm() {
   // causes "Cannot update a component while rendering a different component".
   const cartIsEmpty = !cart || cart.items.length === 0;
   useEffect(() => {
-    if (cartIsEmpty) navigate(tenant.path('/cart'));
-  }, [cartIsEmpty, navigate]);
+    // Only after the cart has actually been fetched: redirecting on the
+    // first render, before the query resolves, threw shoppers out of
+    // checkout while their cart was still loading.
+    if (!cartLoading && cartIsEmpty) navigate(tenant.path('/cart'));
+  }, [cartLoading, cartIsEmpty, navigate]);
 
+  if (cartLoading && !cart) return null;
   if (cartIsEmpty) return null;
 
   const slideVariants = {
