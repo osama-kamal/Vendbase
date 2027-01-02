@@ -392,7 +392,7 @@ function ProductModal({
           {/* Price + Stock */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="product-price" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price ({currency})</label>
+              <label htmlFor="product-price" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price</label>
               <input id="product-price" type="number" min="0" step="0.01" className="input" value={form.price} onChange={set('price')} placeholder="0.00" />
               {errors.price && <p className="text-red-500 text-xs mt-1">{errors.price}</p>}
             </div>
@@ -727,7 +727,7 @@ export default function AdminProducts() {
             </h3>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">New Price ({currency})</label>
+                <label className="block text-xs text-gray-500 mb-1">New Price</label>
                 <input
                   type="number" min="0" step="0.01"
                   className="input text-sm"
