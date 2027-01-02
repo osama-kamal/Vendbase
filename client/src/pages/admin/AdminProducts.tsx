@@ -9,6 +9,7 @@ import Modal from '../../components/Modal';
 import { TableRowsSkeleton } from '../../components/Skeleton';
 import { Product, Category } from '../../types';
 import toast from 'react-hot-toast';
+import { formatCurrency } from '../../utils/format';
 import axios from 'axios';
 
 // ── Plan limit constants (mirrors backend planLimits.ts) ─────────────────────
@@ -391,7 +392,7 @@ function ProductModal({
           {/* Price + Stock */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="product-price" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price ($)</label>
+              <label htmlFor="product-price" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price ({currency})</label>
               <input id="product-price" type="number" min="0" step="0.01" className="input" value={form.price} onChange={set('price')} placeholder="0.00" />
               {errors.price && <p className="text-red-500 text-xs mt-1">{errors.price}</p>}
             </div>
@@ -461,6 +462,8 @@ function ProductModal({
 
 export default function AdminProducts() {
   const currentStore = useAppSelector(s => s.currentStore.current);
+  // Admin prices are the store's own currency; this table printed a literal "$".
+  const currency = currentStore?.currency ?? 'USD';
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
   const [showLimitModal, setShowLimitModal] = useState(false);
@@ -724,7 +727,7 @@ export default function AdminProducts() {
             </h3>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">New Price ($)</label>
+                <label className="block text-xs text-gray-500 mb-1">New Price ({currency})</label>
                 <input
                   type="number" min="0" step="0.01"
                   className="input text-sm"
@@ -817,7 +820,7 @@ export default function AdminProducts() {
                     )}
                   </td>
                   <td className="px-4 py-3 font-medium text-gray-900 dark:text-white max-w-xs truncate">{p.name}</td>
-                  <td className="px-4 py-3 text-gray-700 dark:text-gray-300">${p.price.toFixed(2)}</td>
+                  <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{formatCurrency(p.price, currency)}</td>
                   <td className="px-4 py-3">
                     <span className={
                       p.stock === 0 ? 'text-red-600 font-medium' :
