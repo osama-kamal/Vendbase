@@ -213,8 +213,21 @@ export async function updateItemQuantity(
     throw createError(`Only ${product.stock} unit(s) available`, 400, 'BAD_REQUEST');
   }
 
+  // The storefront's +/- controls send only the product id. Items are stored
+  // with the size they were added under, so matching on a null size found
+  // nothing and the update failed with a 404 the UI swallowed — the quantity
+  // simply appeared not to change. Fall back to the size already in the cart.
+  let sizeToMatch: string | null = selectedSize ?? null;
+  if (selectedSize === undefined) {
+    const existingCart = await cartRepo.findCart(storeObjId, customerObjId);
+    const line = existingCart?.items.find(
+      (i) => i.productId.toString() === productId
+    );
+    if (line) sizeToMatch = line.selectedSize ?? null;
+  }
+
   const result = await cartRepo.setItemQuantity(
-    storeObjId, customerObjId, productObjId, selectedSize ?? null, quantity, product.price
+    storeObjId, customerObjId, productObjId, sizeToMatch, quantity, product.price
   );
 
   if (result.matchedCount === 0) {
