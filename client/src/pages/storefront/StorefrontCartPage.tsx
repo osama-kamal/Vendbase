@@ -13,9 +13,13 @@ import { CardGridSkeleton } from '../../components/Skeleton';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { useAppSelector } from '../../hooks/useAppDispatch';
 import { useCart, useUpdateCartItem, useRemoveCartItem } from '../../hooks/useCart';
+import { useTenant } from '../../hooks/useTenant';
+import { formatCurrency } from '../../utils/format';
 
 export default function StorefrontCartPage() {
   const { slug } = useStorefront();
+  // Prices are in the store's currency; this page printed a literal "$".
+  const currency = useTenant().currency;
   const isAuthenticated = useAppSelector(s => s.auth.isAuthenticated);
   const navigate = useNavigate();
 
@@ -65,7 +69,7 @@ export default function StorefrontCartPage() {
                   {item.selectedSize && (
                     <p className="text-xs text-gray-400">Size: {item.selectedSize}</p>
                   )}
-                  <p className="text-sm font-bold text-primary-600 mt-0.5">${item.currentPrice.toFixed(2)}</p>
+                  <p className="text-sm font-bold text-primary-600 mt-0.5">{formatCurrency(item.currentPrice, currency)}</p>
                 </div>
 
                 <div className="flex items-center border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
@@ -83,7 +87,7 @@ export default function StorefrontCartPage() {
                 </div>
 
                 <p className="text-sm font-semibold text-gray-900 dark:text-white w-20 text-right">
-                  ${item.lineTotal.toFixed(2)}
+                  {formatCurrency(item.lineTotal, currency)}
                 </p>
 
                 <button
@@ -98,7 +102,7 @@ export default function StorefrontCartPage() {
           <div className="card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <p className="text-sm text-gray-500 dark:text-gray-400">Subtotal</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">${cart.subtotal.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">{formatCurrency(cart.subtotal, currency)}</p>
             </div>
             {/* Stays inside /s/:slug. Linking to the bare "/checkout" left the
                 storefront route tree, unmounting the provider that identifies
