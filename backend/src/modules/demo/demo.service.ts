@@ -14,6 +14,7 @@
  * at risk is synthetic.
  */
 import crypto from 'crypto';
+import { Types } from 'mongoose';
 import { Store } from '../stores/store.model';
 import { User } from '../auth/user.model';
 import { Product } from '../products/product.model';
@@ -28,6 +29,8 @@ import { TaxRate } from '../tax/tax.model';
 import { ShippingZone, ShippingRate } from '../shipping/shipping.model';
 import { onboardStore } from '../onboarding/onboarding.service';
 import { createError } from '../../middleware/errorHandler';
+import { signAccessToken } from '../../utils/jwt';
+import { issueRefreshToken } from '../auth/auth.service';
 import { logger } from '../../utils/logger';
 import { applyStorePublic, seedCatalogue, seedShipping } from './sandbox-catalogue';
 
@@ -104,5 +107,39 @@ export async function createSandbox(): Promise<SandboxResult> {
     accessToken: result.accessToken,
     refreshToken: result.refreshToken,
     expiresAt,
+  };
+}
+
+/**
+ * Admin session for the LIVE demo store (DEMO_MODE only).
+ *
+ * The banner used to mint a sandbox copy, so a visitor - and the store's own
+ * owner - landed in a snapshot store with its own catalogue and none of the
+ * orders placed on the demo store. This signs into the demo store itself, so
+ * the dashboard shows the catalogue that is live and the orders that exist.
+ */
+export const DEMO_STORE_SLUG = 'demo-store';
+
+export async function openDemoAdminSession(): Promise<SandboxResult> {
+  const store = await Store.findOne({ slug: DEMO_STORE_SLUG, isActive: true }).lean();
+  if (!store) throw createError('Demo store not found', 404, 'NOT_FOUND');
+  const storeId = (store as unknown as { _id: Types.ObjectId })._id;
+
+  const user = await User.findOne({ storeId, role: 'admin' } as never).lean();
+  if (!user) throw createError('Demo store admin account not found', 404, 'NOT_FOUND');
+  const u = user as unknown as { _id: Types.ObjectId; email: string; fullName?: string };
+
+  const accessToken = signAccessToken(u._id, 'admin', String(storeId));
+  const refreshToken = await issueRefreshToken(String(u._id));
+  const s = store as unknown as { name: string };
+
+  logger.info(`Demo admin session opened for ${DEMO_STORE_SLUG}`);
+
+  return {
+    store: { _id: String(storeId), name: s.name, slug: DEMO_STORE_SLUG },
+    user: { _id: String(u._id), email: u.email, fullName: u.fullName ?? 'Demo owner', role: 'admin' },
+    accessToken,
+    refreshToken,
+    expiresAt: new Date(Date.now() + SANDBOX_TTL_HOURS * 60 * 60 * 1000),
   };
 }
