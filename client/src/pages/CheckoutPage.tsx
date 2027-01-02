@@ -526,7 +526,7 @@ function CheckoutForm() {
       // on the address step with a button that appears to do nothing.
       if (code === 'DEMO_LIMIT') {
         toast.error(
-          'This demo store allows 5 test orders per account per day. Use Cash on Delivery to keep testing.',
+          'This demo store allows 15 test orders per account per day. Use Cash on Delivery to keep testing.',
           { duration: 7000 }
         );
         return;
