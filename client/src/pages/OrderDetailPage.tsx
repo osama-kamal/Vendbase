@@ -14,7 +14,7 @@ import { Order, OrderStatus } from '../types';
 // `icon` is a component now. As emoji these four steps rendered at four different
 // optical weights, so the timeline rail never looked evenly spaced.
 const TIMELINE_STEPS: { status: OrderStatus; label: string; icon: LucideIcon; description: string }[] = [
-  { status: 'pending',    label: 'Order Placed',   icon: ClipboardList, description: 'Your order has been received and is awaiting payment confirmation.' },
+  { status: 'pending',    label: 'Order Placed',   icon: ClipboardList, description: 'Your order has been received.' },
   { status: 'processing', label: 'Processing',     icon: Settings,      description: 'We are preparing your items for shipment.' },
   { status: 'shipped',    label: 'Shipped',        icon: Truck,         description: 'Your order is on its way! Track your package with the carrier.' },
   { status: 'delivered',  label: 'Delivered',      icon: CheckCircle2,  description: 'Your order has been delivered. Enjoy your purchase!' },
@@ -335,7 +335,14 @@ export default function OrderDetailPage() {
           <div className="flex items-center gap-2.5 text-sm">
             <CreditCard className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-blue-700 dark:text-blue-400">Online Payment</p>
+              <p className="font-semibold text-blue-700 dark:text-blue-400">
+                Online Payment
+                {order.paymentStatus === 'paid' && (
+                  <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                    Paid
+                  </span>
+                )}
+              </p>
               <p className="text-gray-500 dark:text-gray-400 text-xs">Payment processed securely via Stripe.</p>
             </div>
           </div>
