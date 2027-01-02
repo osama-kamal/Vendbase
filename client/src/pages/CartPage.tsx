@@ -6,6 +6,7 @@ import { validateCouponThunk, removeCoupon } from '../store/couponSlice';
 import { useAppDispatch, useAppSelector } from '../hooks/useAppDispatch';
 import { useCart, useUpdateCartItem, useRemoveCartItem, useClearCart } from '../hooks/useCart';
 import { formatCurrency } from '../utils/format';
+import { useTenant } from '../hooks/useTenant';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -21,7 +22,10 @@ export default function CartPage() {
 
   // ── Coupon state (still in Redux) ──────────────────────────────────────────
   const { code: couponCode, discount, label: couponLabel } = useAppSelector(s => s.coupon);
-  const currency = useAppSelector(s => s.currentStore.current?.currency) ?? 'USD';
+  // The active store's currency, from the tenant the page is rendered under.
+  // Redux currentStore is empty on a storefront route, so reading it there fell
+  // back to USD and printed dollars over EGP prices.
+  const currency = useTenant().currency;
   const [couponInput, setCouponInput] = useState('');
   const [couponError, setCouponError] = useState('');
 
