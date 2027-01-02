@@ -13,6 +13,7 @@ import { useStorefront } from '../../contexts/StorefrontContext';
 import { useAppSelector } from '../../hooks/useAppDispatch';
 import { Order, PaginatedResponse } from '../../types';
 import { formatCurrency } from '../../utils/format';
+import { useTenant } from '../../hooks/useTenant';
 
 const STATUS_COLORS: Record<string, string> = {
   pending:    'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
@@ -24,6 +25,8 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function StorefrontOrdersPage() {
   const { slug, sfApi } = useStorefront();
+  // The order list does not carry a currency, so fall back to the store's own.
+  const storeCurrency = useTenant().currency;
   const isAuthenticated = useAppSelector(s => s.auth.isAuthenticated);
   const navigate = useNavigate();
 
@@ -130,7 +133,7 @@ export default function StorefrontOrdersPage() {
                       {item.name} × {item.quantity}
                     </span>
                     <span className="text-gray-500 dark:text-gray-400 shrink-0">
-                      {formatCurrency(item.price * item.quantity, order.currency)}
+                      {formatCurrency(item.price * item.quantity, order.currency ?? storeCurrency)}
                     </span>
                   </div>
                 ))}
@@ -138,7 +141,7 @@ export default function StorefrontOrdersPage() {
 
               <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
                 <span className="text-sm font-bold text-gray-900 dark:text-white">
-                  Total: {formatCurrency(order.totalAmount, order.currency)}
+                  Total: {formatCurrency(order.totalAmount, order.currency ?? storeCurrency)}
                 </span>
               </div>
             </div>
