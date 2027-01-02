@@ -107,8 +107,16 @@ class EmailService {
       return;
     }
 
+    // Captured once: `this.client` is a mutable field, so TypeScript will not
+    // carry the non-null narrowing from the guard above into the closure.
+    const client = this.client;
+    if (!client) {
+      logger.warn('Email service has no client — skipping send', { to: options.to });
+      return;
+    }
+
     try {
-      const { data, error } = await this.client.emails.send({
+      const { data, error } = await client.emails.send({
         from: `${this.fromName} <${this.fromEmail}>`,
         to:   [options.to],
         subject: options.subject,
