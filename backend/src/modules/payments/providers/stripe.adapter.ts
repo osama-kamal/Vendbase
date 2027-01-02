@@ -318,16 +318,22 @@ export class StripeAdapter implements IPaymentProvider {
     order.paymentStatus = 'paid';
     await order.save();
 
+    // Awaited, not fire-and-forget: in a serverless invocation an unawaited
+    // promise is frozen when the response returns, so the receipt never sends.
     const storeId = order.storeId.toString();
     const customer = await User.findById(customerId).lean();
     if (customer?.email) {
-      emailService.sendPaymentReceiptEmail(storeId, customer.email, {
-        orderId,
-        amount: intent.amount,
-        currency: intent.currency,
-        paymentIntentId: intent.id,
-        paidAt: new Date(),
-      });
+      try {
+        await emailService.sendPaymentReceiptEmail(storeId, customer.email, {
+          orderId,
+          amount: intent.amount,
+          currency: intent.currency,
+          paymentIntentId: intent.id,
+          paidAt: new Date(),
+        });
+      } catch (err) {
+        logger.error('Payment receipt email failed', { orderId, error: err });
+      }
     }
 
     logger.info('StripeAdapter: payment succeeded — order updated to processing', {
