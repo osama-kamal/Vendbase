@@ -49,7 +49,6 @@ import onboardingRoutes from './modules/onboarding/onboarding.routes';
 import supportRoutes from './modules/support/support.routes';
 import planRoutes from './modules/plans/plan.routes';
 import demoRoutes from './modules/demo/demo.routes';
-import { seedMenswearHandler } from './modules/demo/seed-menswear';
 
 const app = express();
 
@@ -282,10 +281,6 @@ tenantRouter.use('/chatbot', chatbotRoutes);
 tenantRouter.use('/coupons', couponRoutes);
 tenantRouter.use('/shipping', shippingRoutes);
 tenantRouter.use('/tax', taxRoutes);
-
-// One-off maintenance route: loads the menswear range into the demo store.
-// Guarded by a token digest; remove with modules/demo/seed-menswear.ts.
-app.use('/api/v1/seed-menswear', seedMenswearHandler);
 
 app.use('/api/v1', tenantRouter);
 
