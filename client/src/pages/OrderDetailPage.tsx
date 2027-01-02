@@ -15,7 +15,7 @@ import { Order, OrderStatus } from '../types';
 // optical weights, so the timeline rail never looked evenly spaced.
 const TIMELINE_STEPS: { status: OrderStatus; label: string; icon: LucideIcon; description: string }[] = [
   { status: 'pending',    label: 'Order Placed',   icon: ClipboardList, description: 'Your order has been received and is awaiting payment confirmation.' },
-  { status: 'processing', label: 'Processing',     icon: Settings,      description: 'Payment confirmed. We are preparing your items for shipment.' },
+  { status: 'processing', label: 'Processing',     icon: Settings,      description: 'We are preparing your items for shipment.' },
   { status: 'shipped',    label: 'Shipped',        icon: Truck,         description: 'Your order is on its way! Track your package with the carrier.' },
   { status: 'delivered',  label: 'Delivered',      icon: CheckCircle2,  description: 'Your order has been delivered. Enjoy your purchase!' },
 ];
