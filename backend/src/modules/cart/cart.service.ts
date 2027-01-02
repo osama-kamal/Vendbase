@@ -207,16 +207,11 @@ export async function updateItemQuantity(
   const product = await productRepo.findProductById(productId, storeObjId);
   if (!product) throw createError('Product not found', 404, 'NOT_FOUND');
 
-  assertValidSize(product.sizes, selectedSize, product.name);
-
-  if (quantity > product.stock) {
-    throw createError(`Only ${product.stock} unit(s) available`, 400, 'BAD_REQUEST');
-  }
-
-  // The storefront's +/- controls send only the product id. Items are stored
-  // with the size they were added under, so matching on a null size found
-  // nothing and the update failed with a 404 the UI swallowed — the quantity
-  // simply appeared not to change. Fall back to the size already in the cart.
+  // The storefront's +/- controls send only the product id, but a line is
+  // stored under the size it was added with. Resolve that size from the cart
+  // BEFORE validating it: validating the missing size first rejected every
+  // quantity change with "Please choose a size", the UI rolled the optimistic
+  // update back, and the button looked dead.
   let sizeToMatch: string | null = selectedSize ?? null;
   if (selectedSize === undefined) {
     const existingCart = await cartRepo.findCart(storeObjId, customerObjId);
@@ -224,6 +219,12 @@ export async function updateItemQuantity(
       (i) => i.productId.toString() === productId
     );
     if (line) sizeToMatch = line.selectedSize ?? null;
+  }
+
+  assertValidSize(product.sizes, sizeToMatch ?? undefined, product.name);
+
+  if (quantity > product.stock) {
+    throw createError(`Only ${product.stock} unit(s) available`, 400, 'BAD_REQUEST');
   }
 
   const result = await cartRepo.setItemQuantity(
