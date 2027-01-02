@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 import { store } from './store';
@@ -105,21 +105,11 @@ function PlatformAdminRoute({ children }: { children: React.ReactNode }) {
  * no component has to defend against it individually.
  *
  * Costs one round-trip before first paint. That is the honest price of not
- * knowing which shop this is until we ask, so it is skipped for the auth
- * screens, which never depend on the host.
+ * knowing which shop this is until we ask.
  */
-const AUTH_ROUTES = new Set(['/login', '/register', '/forgot-password', '/reset-password']);
-
 function SiteGate({ children }: { children: React.ReactNode }) {
   const { mode } = useSite();
-  const { pathname } = useLocation();
-
-  // Sign-in, sign-up and password reset never depend on which host resolved.
-  // They read the store from `?redirect`. Gating them on the host lookup made
-  // the screen wait for that round trip and only THEN start downloading its own
-  // bundle, so login arrived one full network hop later than it had to.
-  const isAuthRoute = AUTH_ROUTES.has(pathname.replace(/\/+$/, '') || '/');
-  if (mode === 'loading' && !isAuthRoute) return <PageLoader />;
+  if (mode === 'loading') return <PageLoader />;
   return <>{children}</>;
 }
 
