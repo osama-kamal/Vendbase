@@ -27,6 +27,8 @@ const PLATFORM_NAME = 'Ecommerce Store';
 class EmailService {
   private enabled: boolean = false;
   private client: Resend | null = null;
+  /** When set, sending goes through Brevo's transactional API instead of Resend. */
+  private brevoKey: string | null = null;
   private fromEmail: string = '';
   private fromName: string = '';
   private frontendUrl: string = '';
@@ -39,6 +41,20 @@ class EmailService {
     this.fromName  = process.env.EMAIL_FROM_NAME    ?? PLATFORM_NAME;
     this.frontendUrl = process.env.FRONTEND_URL     ?? 'http://localhost:5173';
     this.adminBccEmail = process.env.ADMIN_BCC_EMAIL ?? undefined;
+
+    // Brevo wins when configured: a Resend account can only email arbitrary
+    // recipients after a domain is verified, while Brevo sends from any sender
+    // address the account has verified (his own Gmail here).
+    const brevoKey = process.env.BREVO_API_KEY;
+    if (brevoKey) {
+      this.brevoKey = brevoKey;
+      this.enabled = true;
+      logger.info('Brevo email service initialised', {
+        from: `${this.fromName} <${this.fromEmail}>`,
+        adminBcc: this.adminBccEmail ?? '(none)',
+      });
+      return;
+    }
 
     if (!apiKey) {
       logger.warn('RESEND_API_KEY not set — email sending is disabled');
@@ -62,7 +78,7 @@ class EmailService {
       logger.warn('Email service disabled — skipping verification');
       return;
     }
-    logger.info('✅ Resend email service ready');
+    logger.info(this.brevoKey ? '✅ Brevo email service ready' : '✅ Resend email service ready');
   }
 
   // ── Core send ─────────────────────────────────────────────────────────────
@@ -78,11 +94,16 @@ class EmailService {
     text: string;
     bcc?: string[];
   }): Promise<void> {
-    if (!this.enabled || !this.client) {
+    if (!this.enabled || (!this.client && !this.brevoKey)) {
       logger.warn('Email service disabled — skipping send', {
         to: options.to,
         subject: options.subject,
       });
+      return;
+    }
+
+    if (this.brevoKey) {
+      await this.sendViaBrevo(options);
       return;
     }
 
@@ -117,6 +138,64 @@ class EmailService {
     } catch (err) {
       // Network-level failure, timeout, etc. — log and return, never re-throw.
       logger.warn('Failed to send email via Resend (non-fatal) — continuing', {
+        to: options.to,
+        subject: options.subject,
+        error: (err as Error)?.message ?? String(err),
+      });
+    }
+  }
+
+  // ── Brevo transactional send ──────────────────────────────────────────────
+  // Same contract as the Resend path: never throws, logs and returns so a
+  // failed email cannot break an order. The API answers 201 with a messageId.
+  private async sendViaBrevo(options: {
+    to: string;
+    subject: string;
+    html: string;
+    text: string;
+    bcc?: string[];
+  }): Promise<void> {
+    try {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': this.brevoKey as string,
+          'content-type': 'application/json',
+          accept: 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: this.fromName, email: this.fromEmail },
+          to: [{ email: options.to }],
+          ...(options.bcc?.length ? { bcc: options.bcc.map((email) => ({ email })) } : {}),
+          subject: options.subject,
+          htmlContent: options.html,
+          textContent: options.text,
+        }),
+      });
+
+      const body: any = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        // e.g. "sender not verified", "daily quota exceeded" — surfaced in logs
+        // exactly as Brevo worded it so a failure is diagnosable, not silent.
+        logger.warn('Brevo API error — email not sent (non-fatal)', {
+          to: options.to,
+          subject: options.subject,
+          status: res.status,
+          brevoCode: body?.code,
+          brevoMessage: body?.message,
+        });
+        return;
+      }
+
+      logger.info('Email sent via Brevo', {
+        to: options.to,
+        subject: options.subject,
+        messageId: body?.messageId,
+        bcc: options.bcc ?? [],
+      });
+    } catch (err) {
+      logger.warn('Failed to send email via Brevo (non-fatal) — continuing', {
         to: options.to,
         subject: options.subject,
         error: (err as Error)?.message ?? String(err),
