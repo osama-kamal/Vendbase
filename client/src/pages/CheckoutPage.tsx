@@ -55,6 +55,18 @@ const addressSchema = yup.object({
 });
 type AddressForm = yup.InferType<typeof addressSchema>;
 
+// Destinations offered at checkout, as ISO-2 codes. The shipping quote and the
+// order both key off the code, so this field cannot be free text.
+const COUNTRIES = [
+  { code: 'EG', name: 'Egypt' },
+  { code: 'SA', name: 'Saudi Arabia' },
+  { code: 'AE', name: 'United Arab Emirates' },
+  { code: 'KW', name: 'Kuwait' },
+  { code: 'QA', name: 'Qatar' },
+  { code: 'US', name: 'United States' },
+  { code: 'GB', name: 'United Kingdom' },
+];
+
 const STEPS = ['Shipping', 'Payment', 'Summary'] as const;
 type Step = 0 | 1 | 2;
 
@@ -376,7 +388,7 @@ function CheckoutForm() {
 
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<AddressForm>({
     resolver: yupResolver(addressSchema),
-    defaultValues: { country: 'US' },
+    defaultValues: { country: 'EG' },
   });
 
   // ── Shipping quote ─────────────────────────────────────────────────────────
@@ -596,7 +608,6 @@ function CheckoutForm() {
                   { name: 'city' as const,       label: 'City',             autoComplete: 'address-level2' },
                   { name: 'state' as const,      label: 'State / Province', autoComplete: 'address-level1' },
                   { name: 'postalCode' as const, label: 'Postal code',      autoComplete: 'postal-code' },
-                  { name: 'country' as const,    label: 'Country',          autoComplete: 'country-name' },
                 ]).map(({ name, label, autoComplete }) => (
                   <div key={name}>
                     <label htmlFor={`shipping-${name}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{label}</label>
@@ -611,6 +622,25 @@ function CheckoutForm() {
                     {errors[name] && <p id={`shipping-${name}-error`} role="alert" className="text-red-500 text-xs mt-1">{errors[name]?.message}</p>}
                   </div>
                 ))}
+                {/* Country is an ISO-2 code, not free text: both the delivery
+                    quote and the order match the destination on the code, so a
+                    typed "Egypt" produced no delivery options at all. */}
+                <div>
+                  <label htmlFor="shipping-country" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Country</label>
+                  <select
+                    id="shipping-country"
+                    className="input"
+                    autoComplete="country"
+                    aria-invalid={errors.country ? true : undefined}
+                    aria-describedby={errors.country ? 'shipping-country-error' : undefined}
+                    {...register('country')}
+                  >
+                    {COUNTRIES.map(({ code, name }) => (
+                      <option key={code} value={code}>{name}</option>
+                    ))}
+                  </select>
+                  {errors.country && <p id="shipping-country-error" role="alert" className="text-red-500 text-xs mt-1">{errors.country?.message}</p>}
+                </div>
                 <button type="submit" className="btn-primary w-full py-3" disabled={isSubmitting || orderLoading}>
                   {orderLoading ? (
                     <span className="flex items-center justify-center gap-2">
