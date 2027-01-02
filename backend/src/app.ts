@@ -114,7 +114,15 @@ app.use(limiter);
 // to the unconsumed stream.
 // Public demo: no payment gateway is ever contacted. Every payment route
 // (intents, Paymob init, webhooks) is refused before it reaches a provider.
-if (process.env.DEMO_MODE === 'true') {
+//
+// DEMO_TEST_PAYMENTS=true is the single exception, and it exists so the demo can
+// show a card checkout with a gateway's TEST credentials. It must only ever be
+// set alongside test-mode keys: the demo banner promises that nothing is
+// charged, and live keys would break that promise.
+const demoSandboxPayments =
+  process.env.DEMO_MODE === 'true' && process.env.DEMO_TEST_PAYMENTS === 'true';
+
+if (process.env.DEMO_MODE === 'true' && !demoSandboxPayments) {
   app.use('/api/v1/payments', (_req, res) => {
     res.status(403).json({ success: false, code: 'DEMO_MODE', message: 'Online payments are disabled in the public demo. Use Cash on Delivery.' });
   });
@@ -197,9 +205,10 @@ if (process.env.DEMO_MODE === 'true') {
     }
     next();
   });
-  // Orders in the demo can only be Cash on Delivery (the API default is online).
+  // Orders in the demo can only be Cash on Delivery (the API default is online),
+  // unless test-mode payments are explicitly enabled for the demo.
   app.post('/api/v1/orders', (req, res, next) => {
-    if (req.body && req.body.paymentMethod === 'cod') return next();
+    if (req.body && (req.body.paymentMethod === 'cod' || demoSandboxPayments)) return next();
     res.status(403).json({ success: false, code: 'DEMO_MODE', message: 'Only Cash on Delivery orders are allowed in the public demo.' });
   });
   app.post('/api/v1/stores', (_req, res) => {
