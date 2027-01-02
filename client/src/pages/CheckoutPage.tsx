@@ -934,10 +934,23 @@ function CheckoutForm() {
                   <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-emerald-400" strokeWidth={2} aria-hidden="true" />
                 </motion.div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                  {paymentMethod === 'cod' ? 'Order Placed!' : TEST_MODE && onlineProvider === 'stripe' ? 'Test Order Placed!' : 'Payment Successful!'}
+                  {TEST_MODE && paymentMethod !== 'cod' && onlineProvider === 'stripe' ? 'Test order placed!' : 'Order placed!'}
                 </h2>
+                {/* The order number belongs in the confirmation itself: it is what
+                    a customer writes down, quotes to support, and looks for in
+                    their account. This screen used to congratulate them without
+                    ever saying which order it was. */}
+                {orderId && (
+                  <p className="text-base font-semibold tracking-tight text-gray-900 dark:text-white">
+                    Order #{orderId.slice(-8).toUpperCase()}
+                  </p>
+                )}
                 <p className="text-gray-500 dark:text-gray-400 text-sm">
-                  {paymentMethod === 'cod' ? 'Your order is confirmed. Payment will be collected on delivery.' : 'Your order has been placed and is being processed.'}
+                  {paymentMethod === 'cod'
+                    ? 'Your order is confirmed. Payment will be collected on delivery.'
+                    : TEST_MODE
+                      ? 'Your order has been placed.'
+                      : 'Payment received. Your order is being processed.'}
                 </p>
 
                 {shippingData && (
@@ -970,7 +983,7 @@ function CheckoutForm() {
                   </div>
                 </div>
 
-                <button onClick={handleFinish} className="btn-primary w-full py-3">View My Order</button>
+                <button onClick={handleFinish} className="btn-primary w-full py-3">Track your order →</button>
               </div>
             </motion.div>
           )}
