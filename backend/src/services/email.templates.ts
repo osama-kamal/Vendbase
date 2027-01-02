@@ -24,6 +24,8 @@ export interface OrderEmailData {
   orderId: string;
   items: OrderItemData[];
   totalAmount: number;
+  /** ISO currency of the order (EGP, USD, ...). Defaults to USD when absent. */
+  currency?: string;
   shippingAddress: {
     line1: string;
     city: string;
@@ -185,7 +187,12 @@ export function passwordResetTemplate(data: { resetUrl: string; frontendUrl: str
 
 export function orderConfirmationTemplate(data: OrderEmailData & { frontendUrl: string }, branding: StoreBranding = { storeName: PLATFORM_NAME }): EmailBody {
   const orderId = safe(data.orderId);
-  const totalAmount = typeof data.totalAmount === 'number' ? `$${data.totalAmount.toFixed(2)}` : 'N/A';
+  // Amounts carry the order's own currency. The template used to print "$"
+  // unconditionally, so an Egyptian store emailed its customers dollar figures
+  // for a card charge that was made in pounds.
+  const currency = (data.currency ?? 'USD').toUpperCase();
+  const money = (n: number) => `${currency} ${n.toFixed(2)}`;
+  const totalAmount = typeof data.totalAmount === 'number' ? money(data.totalAmount) : 'N/A';
   const createdAt = formatDate(data.createdAt);
   const addr = data.shippingAddress ?? {};
   const addressStr = [
@@ -202,13 +209,13 @@ export function orderConfirmationTemplate(data: OrderEmailData & { frontendUrl: 
         `<tr>
           <td>${escapeHtml(safe(item.name))}</td>
           <td>${safe(String(item.quantity))}</td>
-          <td>$${typeof item.price === 'number' ? item.price.toFixed(2) : 'N/A'}</td>
+          <td>${typeof item.price === 'number' ? money(item.price) : 'N/A'}</td>
         </tr>`
     )
     .join('');
 
   const itemsText = (data.items ?? [])
-    .map((item) => `  - ${safe(item.name)} x${item.quantity} @ $${typeof item.price === 'number' ? item.price.toFixed(2) : 'N/A'}`)
+    .map((item) => `  - ${safe(item.name)} x${item.quantity} @ ${typeof item.price === 'number' ? money(item.price) : 'N/A'}`)
     .join('\n');
 
   const html = baseHtml(
