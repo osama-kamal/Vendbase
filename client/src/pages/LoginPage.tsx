@@ -87,11 +87,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-100 via-white to-yellow-100 dark:from-gray-950 dark:via-gray-900 dark:to-amber-950 px-4 relative overflow-hidden">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-gradient-to-br from-amber-100 via-white to-yellow-100 dark:from-gray-950 dark:via-gray-900 dark:to-amber-950 px-4 py-10 relative">
 
-      {/* Decorative gold orbs — purely visual, no interactivity */}
-      <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-amber-200/50 dark:bg-amber-900/20 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-yellow-200/50 dark:bg-yellow-900/20 blur-3xl" aria-hidden="true" />
+      {/* Decorative gold orbs, purely visual, no interactivity.
+          Hidden below `sm`: two 64px blurs are the most expensive thing on this
+          page for a phone GPU to paint, and they sit behind the sign-in card. */}
+      <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-amber-200/50 dark:bg-amber-900/20 blur-3xl hidden sm:block" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-yellow-200/50 dark:bg-yellow-900/20 blur-3xl hidden sm:block" aria-hidden="true" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Brand mark — amber/gold gradient */}
@@ -103,7 +105,11 @@ export default function LoginPage() {
         </div>
 
         {/* Form card — frosted glass with gold border */}
-        <div className="bg-white/90 dark:bg-gray-900/90 backdrop-blur-md rounded-2xl shadow-2xl border border-amber-300 dark:border-amber-700/50 p-8">
+        {/* Solid, not translucent + backdrop-blur. iOS Safari drops the keyboard
+              when a focused field sits inside a backdrop-filtered element: the
+              layer is re-composited on every keystroke and the input loses
+              focus. A plain background looks the same over this gradient. */}
+        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-amber-300 dark:border-amber-700/50 p-8">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Sign in</h1>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             <div>
