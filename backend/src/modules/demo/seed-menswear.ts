@@ -53,7 +53,7 @@ export async function seedMenswearHandler(req: Request, res: Response): Promise<
       parentId: c.parent ? ids[c.parent] : null,
       level: c.parent ? 1 : 0,
     } as never);
-    ids[c.slug] = (doc as { _id: unknown })._id;
+    ids[c.slug] = (doc as unknown as { _id: unknown })._id;
   }
 
   for (const item of CATALOGUE) {
