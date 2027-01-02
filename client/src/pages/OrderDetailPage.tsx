@@ -120,9 +120,7 @@ function OrderTimeline({ status }: { status: OrderStatus }) {
                   </p>
                   {(isDone || isCurrent) && (
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 max-w-xs">
-                      {step.status === 'pending' && order?.paymentMethod === 'cod'
-                        ? 'Your order has been received. Payment will be collected on delivery.'
-                        : step.description}
+                      {step.description}
                     </p>
                   )}
                 </div>
