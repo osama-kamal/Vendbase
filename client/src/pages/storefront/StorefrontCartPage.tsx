@@ -26,7 +26,7 @@ export default function StorefrontCartPage() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate(`/login?redirect=/s/${slug}/cart`, { replace: true });
+      navigate(`/login?redirect=/s/${slug}/cart`);
     }
   }, [isAuthenticated, navigate, slug]);
 
