@@ -354,7 +354,13 @@ function CheckoutForm() {
   // a literal "$" regardless, so an EGP store quoted dollars and billed pounds.
   const currency = tenant.currency;
   // Paymob only settles in EGP — hide the option for stores using any other currency.
-  const paymobAvailable = currency.toUpperCase() === 'EGP';
+  // Paymob only when the deployment is actually configured for it. Currency
+  // alone is not evidence: without its keys the gateway cannot complete an
+  // order, and offering it strands the customer on a dead end.
+  const PAYMOB_ENABLED = (import.meta.env.VITE_PAYMOB_ENABLED as string | undefined) === 'true';
+  const paymobAvailable = PAYMOB_ENABLED && currency.toUpperCase() === 'EGP';
+  // Neither gateway can complete a payment, so online must not be offered.
+  const onlineUnavailable = STRIPE_UNAVAILABLE && !paymobAvailable;
 
   // API clients bound to THIS tenant's axios instance. Placing an order,
   // quoting delivery and taking payment all previously went through the global
@@ -368,7 +374,7 @@ function CheckoutForm() {
   const [orderId, setOrderId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
   const [shippingData, setShippingData] = useState<ShippingAddress | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'online' | 'cod'>('online');
+  const [paymentMethod, setPaymentMethod] = useState<'online' | 'cod'>(onlineUnavailable ? 'cod' : 'online');
   // Default away from Stripe when it cannot be used, so the customer is not
   // dropped onto a dead gateway. Also default away from Paymob when the store
   // currency is not EGP — Paymob cannot process foreign currencies.
@@ -522,6 +528,10 @@ function CheckoutForm() {
           dispatch(setCart(res.data.data));
           navigate(tenant.path('/cart'));
         } catch { navigate(tenant.path('/cart')); }
+      } else {
+        // Surface the real reason. This used to be swallowed, which left the
+        // customer sitting on the address step with no explanation at all.
+        toast.error(msg || 'Could not start the payment. Please try again.');
       }
     } finally {
       setOrderLoading(false);
@@ -684,11 +694,11 @@ function CheckoutForm() {
                         ? 'border-gray-900 bg-gray-50 shadow-soft dark:border-white dark:bg-gray-800'
                         : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
                     }`}>
-                      <input type="radio" name="paymentMethod" value="online" checked={paymentMethod === 'online'} onChange={() => setPaymentMethod('online')} className="sr-only" />
+                      <input type="radio" name="paymentMethod" value="online" checked={paymentMethod === 'online'} onChange={() => setPaymentMethod('online')} disabled={onlineUnavailable} className="sr-only" />
                       <CreditCard className="h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                       <div>
                         <p className="text-sm font-semibold text-gray-900 dark:text-white">Online</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Card payment</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{onlineUnavailable ? 'Currently unavailable' : 'Card payment'}</p>
                       </div>
                       {paymentMethod === 'online' && <Check className="ml-auto h-4 w-4 shrink-0 text-gray-900 dark:text-white" strokeWidth={3} aria-hidden="true" />}
                     </label>
