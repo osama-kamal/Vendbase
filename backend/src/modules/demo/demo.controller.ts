@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { createSandbox, cleanupExpiredSandboxes } from './demo.service';
+import { createSandbox, cleanupExpiredSandboxes, openDemoAdminSession } from './demo.service';
 import { sendSuccess } from '../../utils/response';
 import { createError } from '../../middleware/errorHandler';
 import { NODE_ENV } from '../../config';
@@ -30,6 +30,27 @@ export async function createSandboxHandler(_req: Request, res: Response, next: N
     const result = await createSandbox();
     setRefreshCookie(res, result.refreshToken);
     // refreshToken stays out of the JSON body, same as login.
+    sendSuccess(res, {
+      store: result.store,
+      user: result.user,
+      accessToken: result.accessToken,
+      expiresAt: result.expiresAt,
+      ttlHours: 24,
+    }, 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/v1/demo/admin-session - sign into the LIVE demo store's dashboard.
+ * DEMO_MODE only. No credentials: the demo store's own owner account is used,
+ * so the panel shows the real catalogue and the real orders.
+ */
+export async function demoAdminSessionHandler(_req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await openDemoAdminSession();
+    setRefreshCookie(res, result.refreshToken);
     sendSuccess(res, {
       store: result.store,
       user: result.user,
