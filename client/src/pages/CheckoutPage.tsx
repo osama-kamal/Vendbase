@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, FormEvent } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
@@ -371,6 +371,40 @@ function CheckoutForm() {
   const { discount, code: couponCode, label: couponLabel, loading: couponLoading, error: couponError } = useAppSelector(s => s.coupon);
 
   const [step, setStep] = useState<Step>(0);
+
+  // ── Browser Back moves one checkout step at a time ────────────────────────
+  // The step was pure component state, so the phone's back button left checkout
+  // altogether (to the cart, or out of the site) instead of undoing the last
+  // screen. Each forward step now pushes its own history entry, and popstate
+  // moves the view back to the step that entry belongs to. The in-page BACK
+  // button goes through history.back() so the two can never disagree.
+  //
+  // The confirmation step REPLACES the payment entry: once an order is placed,
+  // Back must leave checkout rather than reopen the card form for an order that
+  // has already been paid.
+  const goToStep = useCallback((next: Step) => {
+    if (typeof window !== 'undefined') {
+      const state = { ...(window.history.state || {}), sfCheckoutStep: next };
+      if (next === 2) window.history.replaceState(state, '');
+      else window.history.pushState(state, '');
+    }
+    setStep(next);
+  }, []);
+
+  const goBack = useCallback(() => {
+    const current = (window.history.state as { sfCheckoutStep?: number } | null)?.sfCheckoutStep;
+    if (typeof current === 'number' && current > 0) window.history.back();
+    else setStep(0);
+  }, []);
+
+  useEffect(() => {
+    const onPopState = (event: PopStateEvent) => {
+      const target = (event.state as { sfCheckoutStep?: number } | null)?.sfCheckoutStep;
+      setStep(typeof target === 'number' ? (target as Step) : 0);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [orderId, setOrderId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
   const [shippingData, setShippingData] = useState<ShippingAddress | null>(null);
@@ -503,12 +537,12 @@ function CheckoutForm() {
       // will actually be charged.
       setSavedTotal(order.totalAmount);
 
-      if (paymentMethod === 'cod') { setStep(2); return; }
+      if (paymentMethod === 'cod') { goToStep(2); return; }
 
       if (onlineProvider === 'paymob') {
         const paymobRes = await payments.initiatePaymob(oid);
         setPaymobIframeUrl(paymobRes.data.data.iframeUrl);
-        setStep(1);
+        goToStep(1);
         return;
       }
 
@@ -516,7 +550,7 @@ function CheckoutForm() {
         const intentRes = await payments.createIntent(oid);
         setClientSecret(intentRes.data.data.clientSecret);
       }
-      setStep(1);
+      goToStep(1);
     } catch (err: any) {
       const msg: string = err?.response?.data?.message ?? '';
       const code: string = err?.response?.data?.code ?? '';
@@ -558,13 +592,13 @@ function CheckoutForm() {
     if (!card) { setPayLoading(false); return; }
     const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, { payment_method: { card } });
     if (error) { toast.error(error.message ?? 'Payment failed'); setPayLoading(false); return; }
-    if (paymentIntent?.status === 'succeeded') setStep(2);
+    if (paymentIntent?.status === 'succeeded') goToStep(2);
     setPayLoading(false);
   };
 
   const handlePaymobSuccess = () => {
     setPaymobIframeUrl(null);
-    setStep(2);
+    goToStep(2);
     toast.success('Payment completed via Paymob!');
   };
 
@@ -865,7 +899,7 @@ function CheckoutForm() {
                     <span className="font-bold text-gray-900 dark:text-white">{formatCurrency(finalTotal, currency)}</span>
                   </div>
                   <div className="flex gap-3">
-                    <button type="button" onClick={() => setStep(0)} className="btn-secondary flex-1">← Back</button>
+                    <button type="button" onClick={goBack} className="btn-secondary flex-1">← Back</button>
                     <button type="button" onClick={() => paymobIframeUrl && setPaymobIframeUrl(paymobIframeUrl)} disabled={!paymobIframeUrl}
                       className="btn btn-brand flex-1 py-3">
                       Open Payment Window
@@ -881,7 +915,7 @@ function CheckoutForm() {
                     <p className="font-semibold mb-1">We can't take card payments right now</p>
                     <p>Please go back and choose Cash on Delivery, or try again later. You have not been charged.</p>
                   </div>
-                  <button type="button" onClick={() => setStep(0)} className="btn-secondary w-full">
+                  <button type="button" onClick={goBack} className="btn-secondary w-full">
                     ← Choose another payment method
                   </button>
                 </div>
@@ -899,8 +933,8 @@ function CheckoutForm() {
                     <span>Total</span><span className="font-bold text-gray-900 dark:text-white">{formatCurrency(finalTotal, currency)}</span>
                   </div>
                   <div className="flex gap-3">
-                    <button type="button" onClick={() => setStep(0)} className="btn-secondary flex-1">← Back</button>
-                    <button type="button" onClick={() => { toast('Test mode: payment skipped'); setStep(2); }}
+                    <button type="button" onClick={goBack} className="btn-secondary flex-1">← Back</button>
+                    <button type="button" onClick={() => { toast('Test mode: payment skipped'); goToStep(2); }}
                       className="flex-1 py-3 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-lg transition-colors">
                       Skip Payment (Test)
                     </button>
@@ -911,7 +945,7 @@ function CheckoutForm() {
                   finalTotal={finalTotal}
                   currency={currency}
                   payLoading={payLoading}
-                  onBack={() => setStep(0)}
+                  onBack={goBack}
                   onPay={(e, stripe, elements) => handleRealPayment(e, stripe, elements)}
                 />
               )}
