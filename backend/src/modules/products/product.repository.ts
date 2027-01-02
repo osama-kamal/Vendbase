@@ -53,7 +53,7 @@ export async function findProductsPaginated(q: ListProductsQuery) {
       .sort(q.sortOption)
       .skip(q.skip)
       .limit(q.limit)
-      .select('_id storeId name description price discount stock categoryId images sizes averageRating reviewCount isDeleted createdAt updatedAt')
+      .select('_id storeId name description price discount stock categoryId images cardImage sizes averageRating reviewCount isDeleted createdAt updatedAt')
       .lean(),
     Product.countDocuments(filter),
   ]);
