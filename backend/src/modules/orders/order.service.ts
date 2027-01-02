@@ -405,9 +405,13 @@ export async function placeOrder(
 
     if (!createdOrder) throw createError('Order creation failed', 500, 'INTERNAL_ERROR');
 
+    // Awaited on purpose: this runs inside a serverless invocation, and a
+    // promise left floating is killed when the response is returned — which is
+    // why the confirmation silently never went out. sendEmail never throws, so
+    // awaiting it cannot fail the order.
     const customer = await User.findById(customerId).lean();
     if (customer?.email) {
-      emailService.sendOrderConfirmationEmail(storeId, customer.email, {
+      await emailService.sendOrderConfirmationEmail(storeId, customer.email, {
         orderId: (createdOrder as any)._id.toString(),
         items: (createdOrder as any).items.map((i: any) => ({ name: i.name, quantity: i.quantity, price: i.price })),
         totalAmount: (createdOrder as any).totalAmount,
@@ -465,7 +469,7 @@ export async function placeOrder(
 
     const fallbackCustomer = await User.findById(customerId).lean();
     if (fallbackCustomer?.email) {
-      emailService.sendOrderConfirmationEmail(storeId, fallbackCustomer.email, {
+      await emailService.sendOrderConfirmationEmail(storeId, fallbackCustomer.email, {
         orderId: (fallbackOrder as any)._id.toString(),
         items: (fallbackOrder as any).items.map((i: any) => ({ name: i.name, quantity: i.quantity, price: i.price })),
         totalAmount: (fallbackOrder as any).totalAmount,
