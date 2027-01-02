@@ -411,6 +411,7 @@ export async function placeOrder(
         orderId: (createdOrder as any)._id.toString(),
         items: (createdOrder as any).items.map((i: any) => ({ name: i.name, quantity: i.quantity, price: i.price })),
         totalAmount: (createdOrder as any).totalAmount,
+        currency: (createdOrder as any).currency,
         shippingAddress: (createdOrder as any).shippingAddress,
         createdAt: (createdOrder as any).createdAt ?? new Date(),
       });
@@ -468,6 +469,7 @@ export async function placeOrder(
         orderId: (fallbackOrder as any)._id.toString(),
         items: (fallbackOrder as any).items.map((i: any) => ({ name: i.name, quantity: i.quantity, price: i.price })),
         totalAmount: (fallbackOrder as any).totalAmount,
+        currency: (fallbackOrder as any).currency,
         shippingAddress: (fallbackOrder as any).shippingAddress,
         createdAt: (fallbackOrder as any).createdAt ?? new Date(),
       });
