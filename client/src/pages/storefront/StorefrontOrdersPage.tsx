@@ -39,7 +39,7 @@ export default function StorefrontOrdersPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate(`/login?redirect=/s/${slug}/orders`, { replace: true });
+      navigate(`/login?redirect=/s/${slug}/orders`);
       return;
     }
 
