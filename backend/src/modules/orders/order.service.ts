@@ -76,7 +76,12 @@ export async function placeOrder(
 
   // ── Public demo caps ────────────────────────────────────────────────────────
   // Only active when DEMO_MODE=true. Keeps a public portfolio demo from being
-  // filled with orders: a few per customer per day, and a hard ceiling per store.
+  // filled with orders: a per-account daily allowance and a hard ceiling per
+  // store. The per-account figure used to be 5, which anyone genuinely trying
+  // the demo reached in a few minutes — the allowance is sized for a real
+  // evaluation session, and the store-wide ceiling is what actually protects
+  // the demo from being filled.
+  const DEMO_ORDERS_PER_ACCOUNT_PER_DAY = 15;
   if (process.env.DEMO_MODE === 'true') {
     const { Order } = await import('./order.model');
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -84,7 +89,13 @@ export async function placeOrder(
       Order.countDocuments({ storeId: storeObjId, customerId: customerObjId, createdAt: { $gte: dayAgo } }),
       Order.countDocuments({ storeId: storeObjId }),
     ]);
-    if (mine >= 5) throw createError('Demo limit reached: 5 test orders per day per account.', 429, 'DEMO_LIMIT');
+    if (mine >= DEMO_ORDERS_PER_ACCOUNT_PER_DAY) {
+      throw createError(
+        `Demo limit reached: ${DEMO_ORDERS_PER_ACCOUNT_PER_DAY} test orders per day per account.`,
+        429,
+        'DEMO_LIMIT'
+      );
+    }
     if (total >= 2000) throw createError('The demo has reached its test-order limit.', 429, 'DEMO_LIMIT');
   }
 
