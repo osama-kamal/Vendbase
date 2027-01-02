@@ -12,6 +12,7 @@ import { CardGridSkeleton } from '../../components/Skeleton';
 import { useStorefront } from '../../contexts/StorefrontContext';
 import { useAppSelector } from '../../hooks/useAppDispatch';
 import { Order, PaginatedResponse } from '../../types';
+import { formatCurrency } from '../../utils/format';
 
 const STATUS_COLORS: Record<string, string> = {
   pending:    'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
@@ -129,7 +130,7 @@ export default function StorefrontOrdersPage() {
                       {item.name} × {item.quantity}
                     </span>
                     <span className="text-gray-500 dark:text-gray-400 shrink-0">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      {formatCurrency(item.price * item.quantity, order.currency)}
                     </span>
                   </div>
                 ))}
@@ -137,7 +138,7 @@ export default function StorefrontOrdersPage() {
 
               <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
                 <span className="text-sm font-bold text-gray-900 dark:text-white">
-                  Total: ${order.totalAmount.toFixed(2)}
+                  Total: {formatCurrency(order.totalAmount, order.currency)}
                 </span>
               </div>
             </div>
