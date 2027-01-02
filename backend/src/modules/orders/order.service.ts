@@ -82,6 +82,10 @@ export async function placeOrder(
   // evaluation session, and the store-wide ceiling is what actually protects
   // the demo from being filled.
   const DEMO_ORDERS_PER_ACCOUNT_PER_DAY = 15;
+  // The public demo also freezes stock: see the availability check and the
+  // decrement below. A visitor must never meet a product that is sold out
+  // because someone else was testing the checkout.
+  const demoStockFrozen = process.env.DEMO_MODE === 'true';
   if (process.env.DEMO_MODE === 'true') {
     const { Order } = await import('./order.model');
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -220,7 +224,10 @@ export async function placeOrder(
           400, 'BAD_REQUEST'
         );
       }
-      if (product.stock < item.quantity) {
+      // Skipped in the public demo, where stock is never consumed: refusing a
+      // visitor's cart because earlier test orders ran a product down is the
+      // dead button this guards against in a real store.
+      if (!demoStockFrozen && product.stock < item.quantity) {
         throw createError(
           `Insufficient stock for "${product.name}": requested ${item.quantity}, available ${product.stock}`,
           400, 'BAD_REQUEST'
@@ -386,8 +393,10 @@ export async function placeOrder(
         session
       );
 
-      for (const item of cart.items) {
-        await productRepo.decrementStock(item.productId, storeObjId, item.quantity, session);
+      if (!demoStockFrozen) {
+        for (const item of cart.items) {
+          await productRepo.decrementStock(item.productId, storeObjId, item.quantity, session);
+        }
       }
       await orderRepo.clearCartAfterOrder(storeObjId, customerObjId, session);
 
@@ -444,8 +453,10 @@ export async function placeOrder(
       ...(idempotencyKey && { idempotencyKey }),
     } as any);
 
-    for (const item of cart.items) {
-      await productRepo.decrementStock(item.productId, storeObjId, item.quantity);
+    if (!demoStockFrozen) {
+      for (const item of cart.items) {
+        await productRepo.decrementStock(item.productId, storeObjId, item.quantity);
+      }
     }
     await orderRepo.clearCartAfterOrder(storeObjId, customerObjId);
 
@@ -507,6 +518,9 @@ async function restoreStockForOrder(
   items: { productId: Types.ObjectId; quantity: number }[],
   storeObjId: Types.ObjectId
 ): Promise<void> {
+  // Demo stock was never taken, so there is nothing to give back; restoring
+  // here would inflate the catalogue every time a demo order is cancelled.
+  if (process.env.DEMO_MODE === 'true') return;
   for (const item of items) {
     await productRepo.restoreStock(item.productId, storeObjId, item.quantity);
   }
